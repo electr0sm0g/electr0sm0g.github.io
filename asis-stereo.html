@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Sign in Space — the stereo channel</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Michroma&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+:root{
+  --bg:#060913;--panel:rgba(13,19,34,.92);--line:#223050;--line-soft:#16203a;
+  --txt:#dfe6f5;--txt-dim:#8fa1c7;--amber:#ffc857;--cyan:#52b6e8;--rose:#ff5db0;--green:#7bd88f;
+  --ink:#9aa6c4;           /* every pixel that is not highlighted */
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:'IBM Plex Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased;
+  display:flex;flex-direction:column;align-items:center;padding:26px 16px 48px;line-height:1.55}
+a{color:var(--cyan);text-decoration:none} a:hover{color:var(--amber)}
+header{text-align:center;max-width:920px;margin-bottom:16px}
+h1{font-family:'Michroma',sans-serif;font-size:16px;font-weight:400;letter-spacing:.13em;margin:0}
+h1 .t{color:var(--amber)}
+.sub{font-size:13px;color:var(--txt-dim);margin-top:8px}
+main{width:min(1080px,100%);display:flex;flex-direction:column;gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.step{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--txt-dim)}
+h2{font-family:'Michroma',sans-serif;font-weight:400;font-size:15px;letter-spacing:.06em;margin:4px 0 8px}
+p{margin:8px 0;font-size:14px}
+.dim{color:var(--txt-dim)} .mono{font-family:'IBM Plex Mono',monospace}
+.row{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.grow{flex:1 1 420px;min-width:280px}
+canvas{display:block;max-width:100%;height:auto;border:1px solid var(--line-soft);border-radius:8px;background:var(--bg)}
+canvas.px{image-rendering:pixelated;image-rendering:crisp-edges}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--txt-dim);margin:8px 0 2px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:11px;height:11px;border-radius:2px;display:inline-block}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+button{background:#101a30;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:7px 12px;font:inherit;font-size:12.5px;cursor:pointer}
+button:hover{border-color:var(--amber);color:var(--amber)}
+button[aria-pressed="true"]{border-color:var(--cyan);color:var(--cyan);background:#0d2136}
+button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+table{border-collapse:collapse;font-size:12.5px;width:100%;margin-top:8px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line-soft)}
+th{color:var(--txt-dim);font-weight:500}
+td.num,th.num{text-align:right;font-family:'IBM Plex Mono',monospace}
+tr.sel td{background:#0d2136}
+tr.pick{cursor:pointer}
+.tiles{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}
+.tile{flex:1 1 180px;border:1px solid var(--line-soft);border-radius:10px;padding:10px 12px}
+.tile .v{font-size:21px;font-weight:500;color:var(--txt);font-variant-numeric:tabular-nums}
+.tile .k{font-size:12px;color:var(--txt-dim);margin-top:2px}
+#bar{height:4px;background:var(--line-soft);border-radius:2px;overflow:hidden;margin-top:10px}
+#bar i{display:block;height:100%;width:0;background:var(--cyan)}
+#verdict{font-size:14px;margin-top:10px}
+.ok{color:var(--green)} .ko{color:var(--rose)}
+#checks{list-style:none;padding:0;margin:8px 0;font-size:13px}
+#checks li{display:flex;gap:10px;padding:4px 0;border-bottom:1px solid var(--line-soft)}
+#checks .m{flex:0 0 18px;font-family:'IBM Plex Mono',monospace}
+#checks .val{margin-left:auto;color:var(--txt-dim);font-family:'IBM Plex Mono',monospace;font-size:11.5px;text-align:right;max-width:46%;overflow-wrap:anywhere}
+#tip{position:fixed;pointer-events:none;background:#0b1326;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;color:var(--txt);
+  max-width:300px;z-index:10;display:none;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.grid64{display:grid;grid-template-columns:auto repeat(16,1fr);gap:3px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;margin-top:10px}
+.grid64 .h{color:var(--txt-dim);text-align:center;writing-mode:vertical-rl;transform:rotate(180deg);padding:2px 0;white-space:nowrap}
+.grid64 .r{color:var(--txt-dim);padding-right:8px;white-space:nowrap;align-self:center}
+.cell{height:22px;border-radius:4px;border:1px solid var(--line);background:#101a30}
+.cell.out{opacity:.5}
+.cell.in{border-color:var(--amber);background:rgba(255,200,87,.16)}
+.cell.now{background:var(--amber);border-color:var(--amber)}
+.kit{font-family:'IBM Plex Mono',monospace;font-size:14px;margin:8px 0;color:var(--txt)}
+.box{border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:8px;padding:10px 14px;font-size:13.5px;margin-top:12px}
+.chain{display:flex;align-items:center;flex-wrap:wrap;gap:0;row-gap:6px;margin:12px 0 4px;font-family:'IBM Plex Mono',monospace;font-size:12.5px}
+.chain .n{border:1px solid var(--txt-dim);border-radius:8px;padding:5px 8px}
+.chain .e{display:inline-flex;align-items:center;gap:4px;padding:0 3px;color:var(--txt-dim)}
+.chain .e::before,.chain .e::after{content:"";width:8px;height:1px;background:var(--txt-dim)}
+.chain .d{width:9px;height:9px;border-radius:50%;background:var(--rose);display:inline-block}
+.sig{font-size:10.5px;color:var(--txt-dim);text-align:right;line-height:1.5;margin-top:10px}
+#err{color:var(--rose);font-family:'IBM Plex Mono',monospace;font-size:12px;white-space:pre-wrap}
+svg text{font-family:'IBM Plex Sans',sans-serif}
+details{margin-top:8px;font-size:12.5px} summary{cursor:pointer;color:var(--txt-dim)}
+@media (max-width:640px){.grid64{font-size:8.5px;gap:2px}.cell{height:16px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>A SIGN IN SPACE — <span class="t">the stereo channel</span></h1>
+  <div class="sub">Twelve bent marks on six stereocenters: of 64 possible stereoisomers the picture leaves 2.
+  Everything below is recomputed in your browser from the 8212 transmitted bytes.</div>
+</header>
+
+<main>
+<section class="card" id="s-status" aria-live="polite">
+  <div class="step">Live derivation</div>
+  <div id="stage">Decoding the message…</div>
+  <div id="bar"><i></i></div>
+  <div id="verdict"></div>
+  <div id="err"></div>
+</section>
+
+<section class="card" id="s-draw" hidden>
+  <div class="step">Step 1 · the drawing</div>
+  <h2>Twelve bond marks are bent, and they sit on the stereocenters</h2>
+  <p>Bonds are drawn with 95 three-pixel marks. <b id="nStraight">83</b> are three pixels in a line; <b id="nBent">12</b> are bent: one pixel at one end, two pixels side by side at the other.
+  Hover the picture to read any pixel; click a molecule to inspect its stereocenter.</p>
+  <div class="row">
+    <div class="grow">
+      <canvas id="field" class="px" role="img" aria-label="Decoded image at generation 6625 with the twelve bent marks and the six stereocenter carbons highlighted"></canvas>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--amber)"></i>bent mark (12)</span>
+        <span><i class="sw" style="background:var(--cyan)"></i>stereocenter carbon (6)</span>
+        <span><i class="sw" style="background:var(--rose)"></i>isolated pixel (6)</span>
+        <span><i class="sw" style="background:var(--ink)"></i>every other pixel</span>
+      </div>
+    </div>
+    <div class="grow" style="flex-basis:340px">
+      <div class="btns" id="centreBtns" role="group" aria-label="Stereocenter to inspect"></div>
+      <canvas id="zoom" role="img" aria-label="Enlarged view of the selected stereocenter"></canvas>
+      <p class="dim" id="zoomCap" style="font-size:12.5px"></p>
+    </div>
+  </div>
+  <table id="tblMarks" aria-label="The twelve bent marks">
+    <thead><tr><th>Stereocenter</th><th>Mark with its single pixel at the center</th><th>Mark with its single pixel away from the center</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<section class="card" id="s-chance" hidden>
+  <div class="step">Step 2 · chance</div>
+  <h2>Could twelve bent marks land there by accident?</h2>
+  <p><span id="nOn">23</span> of the 95 marks touch a stereocenter. Draw 12 marks at random and count how many of them do: the picture below gives the exact probability of each count, and a live random draw to compare. The message has all 12.</p>
+  <div class="tiles">
+    <div class="tile"><div class="v" id="kWays"></div><div class="k">ways to choose 12 marks among 95</div></div>
+    <div class="tile"><div class="v" id="kGood"></div><div class="k">of them put exactly two on each stereocenter</div></div>
+    <div class="tile"><div class="v" id="kP"></div><div class="k">probability of that by chance</div></div>
+  </div>
+  <div id="chance"></div>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--cyan)"></i>exact probability</span>
+    <span><i class="sw" style="background:var(--amber);border-radius:50%"></i>frequency in the random draws</span>
+  </div>
+  <div class="btns">
+    <button id="mcBtn" aria-pressed="false">Start random draws</button>
+    <span class="dim mono" id="mcInfo" style="align-self:center;font-size:12.5px"></span>
+  </div>
+  <details><summary>Show the numbers</summary><table id="tblChance"><thead><tr><th class="num">marks on a stereocenter</th><th class="num">exact probability</th><th class="num">random draws</th></tr></thead><tbody></tbody></table></details>
+</section>
+
+<section class="card" id="s-config" hidden>
+  <div class="step">Step 3 · configuration</div>
+  <h2>Read as depth cues, the marks leave one mirror pair</h2>
+  <p>If a bent mark says that one end of the bond is nearer the viewer, every stereocenter has one substituent in front, one behind and two in the plane. Two readings are possible, and the picture cannot choose between them.</p>
+  <div class="btns" role="group" aria-label="Depth rule">
+    <button id="polK" aria-pressed="true">Single pixel nearer the viewer (community rule, 2024)</button>
+    <button id="polW" aria-pressed="false">Wide end nearer the viewer (as a solid wedge)</button>
+  </div>
+  <div class="kit" id="kit"></div>
+  <div class="row">
+    <div class="grow">
+      <div class="btns" role="group" aria-label="What the drawing says">
+        <button id="f0" aria-pressed="false">All 64 stereoisomers</button>
+        <button id="f1" aria-pressed="false">Same template at the five Cα → 4</button>
+        <button id="f2" aria-pressed="true">+ the marks at mAsp C3 → 2</button>
+      </div>
+      <div class="grid64" id="grid64" role="img" aria-label="The 64 stereoisomers; those compatible with the drawing are highlighted"></div>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--amber)"></i>selected by the current depth rule</span>
+        <span><i class="sw" style="border:1px solid var(--amber);background:rgba(255,200,87,.16)"></i>compatible with the drawing</span>
+        <span><i class="sw" style="border:1px solid var(--line-soft);background:#0a1122;opacity:.5"></i>excluded</span>
+      </div>
+      <table id="tblCfg" aria-label="Configuration of the six stereocenters under both depth rules">
+        <thead><tr><th>Stereocenter</th><th>In front</th><th>Behind</th><th>Label</th></tr></thead><tbody></tbody>
+      </table>
+    </div>
+    <div class="grow" style="flex-basis:340px">
+      <div class="btns" id="molBtns" role="group" aria-label="Molecule to lift into depth"></div>
+      <canvas id="lift" role="img" aria-label="The selected molecule with its marked substituents moved in front of and behind the plane; drag to turn"></canvas>
+      <div class="btns"><button id="vFlat">As drawn</button><button id="vTilt">Tilted</button></div>
+      <p class="dim" style="font-size:12.5px">The drawing lifted into depth: atoms in the plane stay where they are, the two marked substituents of each stereocenter move in front and behind. Drag to turn. This is the drawing, not an optimised geometry.</p>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="s-points" hidden>
+  <div class="step">Step 4 · the six isolated pixels</div>
+  <h2>Each lies between two neighbouring molecules; together they mark one open chain</h2>
+  <div class="row">
+    <div class="grow">
+      <canvas id="pts" class="px" role="img" aria-label="The six isolated pixels, each linked to the nearest pixel of its two nearest molecules"></canvas>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--rose);border-radius:50%"></i>isolated pixel (6)</span>
+        <span><i class="sw" style="background:var(--rose);height:2px"></i>link to the nearest pixel of each of its two nearest molecules</span>
+      </div>
+    </div>
+    <div class="grow" style="flex-basis:340px">
+      <div class="chain" id="chain" aria-label="Chain marked by the points"></div>
+      <p class="dim" style="font-size:12.5px">The Nle–Abu gap carries no point. The picture gives the chain no direction.</p>
+      <table id="tblPts" aria-label="Distance from each isolated pixel to the molecules">
+        <thead><tr><th>Pixel (x, y)</th><th>Nearest</th><th>Second</th><th>Third</th></tr></thead><tbody></tbody>
+      </table>
+      <p class="dim" style="font-size:12.5px">Distances in pixels, to the nearest pixel of each molecule.</p>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="s-verified" hidden>
+  <div class="step">Verified in this browser</div>
+  <h2 id="vTitle"></h2>
+  <ul id="checks"></ul>
+  <div class="box"><b>What this page does not prove.</b> Which end of a bent mark is nearer the viewer: that single bit decides between the L kit and its mirror image, and no flat picture can carry it without a convention shared with the sender. Nor does it prove that the authors intended any of this.</div>
+  <div class="btns" style="margin-top:14px">
+    <button id="xJson">Export the derived numbers (JSON)</button>
+    <button id="xPng">Export the picture (PNG)</button>
+    <a href="index.html" style="align-self:center;font-size:12.5px;margin-left:6px">← all instruments</a>
+  </div>
+  <div class="sig"><b style="color:#ffc857">Etienne Lacoche</b> · Researcher · &lt;etienne.lacoche@pm.me&gt;<br>https://www.asignin.space</div>
+</section>
+</main>
+<div id="tip" role="status"></div>
+
+<script src="asis-proofs.js"></script>
+<script src="asis-stereo.js"></script>
+<script>
+'use strict';
+window.addEventListener('error', e => { document.getElementById('err').textContent += (e.message || e) + '\n'; });
+const $ = id => document.getElementById(id);
+const S = window.ASISStereo, N = 256;
+const CSS = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const COL = {bg: CSS('--bg'), ink: CSS('--ink'), amber: CSS('--amber'), cyan: CSS('--cyan'), rose: CSS('--rose'), txt: CSS('--txt'), dim: CSS('--txt-dim'), line: CSS('--line-soft')};
+const CPK = {C: '#5d6373', N: '#4f74ff', O: '#ff4d4d', H: '#e6ecf7'};
+const SUP = {'-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹'};
+const sci = x => { if (!x) return '0'; const e = Math.floor(Math.log10(x)), m = x / Math.pow(10, e); return m.toFixed(1) + ' × 10' + String(e).split('').map(c => SUP[c]).join(''); };
+const group = s => String(s).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const VIEW = {x0: 16, x1: 232, y0: 20, y1: 216};
+let R = null, PIX = null, st = {centre: 0, pol: 'K', mol: 'mAsp', filter: 2, yaw: -0.62, pitch: 0.34};
+// deep link: asis-stereo.html?pol=W selects the other depth rule
+if (new URLSearchParams(location.search).get('pol') === 'W') st.pol = 'W';
+
+const cName = c => c.mol === 'mAsp' ? 'mAsp ' + c.role : c.mol + ' Cα';
+const cShort = c => c.mol === 'mAsp' ? c.role : 'Cα';
+const subName = g => g.element === 'CH3' ? 'CH₃' : g.element;
+
+// ------------------------------------------------------------------ pixel index and field drawing
+function buildIndex() {
+  PIX = new Map();
+  const cOf = new Map(R.centres.map((c, k) => [c.atom, k]));
+  R.atoms.forEach(a => a.pixels.forEach(p => PIX.set(p[1] * N + p[0], {kind: 'atom', a, centre: cOf.has(a.id) ? cOf.get(a.id) : null})));
+  R.marks.forEach((m, k) => m.pixels.forEach(p => PIX.set(p[1] * N + p[0], {kind: 'mark', m, k})));
+  R.hydrogens.forEach(h => PIX.set(h.y * N + h.x, {kind: 'H', h}));
+  R.points.forEach((pt, k) => PIX.set(pt.y * N + pt.x, {kind: 'point', pt, k}));
+  R.centres.forEach((c, k) => c.glyphs.forEach(g => { R.marks[g.mark].centre = k; R.marks[g.mark].glyph = g; }));
+}
+function endName(o, m) {
+  if (o.kind === 'd') return 'H';
+  const k = R.centres.findIndex(c => c.atom === o.i);
+  return k >= 0 ? cShort(R.centres[k]) : R.atoms[o.i].el;
+}
+function describe(info) {
+  if (info.kind === 'atom') return ({C: 'Carbon', N: 'Nitrogen', O: 'Oxygen'})[info.a.el] + ' · ' + info.a.mol + (info.centre !== null ? ' · stereocenter ' + cShort(R.centres[info.centre]) : '');
+  if (info.kind === 'H') return 'Hydrogen · on ' + R.atoms[info.h.on].el + ' of ' + R.atoms[info.h.on].mol;
+  if (info.kind === 'point') return 'Isolated pixel (' + info.pt.x + ', ' + info.pt.y + ') · between ' + info.pt.gap.replace('-', ' and ');
+  const m = info.m, bond = m.ends.map(o => endName(o, m)).join('–');
+  if (!m.bent) return 'Straight mark · ' + bond + ' · ' + m.mol;
+  return 'Bent mark · ' + bond + ' of ' + m.mol + ' · single pixel at ' + (m.glyph.apexAtCentre ? 'the carbon' : 'the ' + (m.glyph.element === 'H' ? 'hydrogen' : 'substituent'));
+}
+function colourOf(info, mode) {
+  if (mode === 'points') return info.kind === 'point' ? COL.rose : COL.ink;
+  if (info.kind === 'mark' && info.m.bent) return COL.amber;
+  if (info.kind === 'atom' && info.centre !== null) return COL.cyan;
+  if (info.kind === 'point') return COL.rose;
+  return COL.ink;
+}
+function drawPixels(cv, view, scale, mode) {
+  const w = view.x1 - view.x0 + 1, h = view.y1 - view.y0 + 1;
+  cv.width = w * scale; cv.height = h * scale;
+  const g = cv.getContext('2d');
+  g.fillStyle = COL.bg; g.fillRect(0, 0, cv.width, cv.height);
+  PIX.forEach((info, key) => {
+    const x = key % N, y = (key / N) | 0;
+    if (x < view.x0 || x > view.x1 || y < view.y0 || y > view.y1) return;
+    g.fillStyle = colourOf(info, mode);
+    g.fillRect((x - view.x0) * scale, (y - view.y0) * scale, scale, scale);
+  });
+  return g;
+}
+function pixelAt(cv, view, ev) {                 // nearest lit pixel within 1.5 px: the hit target is larger than the mark
+  const r = cv.getBoundingClientRect(), w = view.x1 - view.x0 + 1, h = view.y1 - view.y0 + 1;
+  const fx = view.x0 + (ev.clientX - r.left) / r.width * w - 0.5, fy = view.y0 + (ev.clientY - r.top) / r.height * h - 0.5;
+  let best = null, bd = 1.6;
+  for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+    const x = Math.round(fx) + dx, y = Math.round(fy) + dy, info = PIX.get(y * N + x);
+    if (!info) continue;
+    const d = Math.hypot(x - fx, y - fy);
+    if (d < bd) { bd = d; best = {info, x, y}; }
+  }
+  return best;
+}
+function tip(ev, text) {
+  const t = $('tip');
+  if (!text) { t.style.display = 'none'; return; }
+  t.textContent = text; t.style.display = 'block';
+  const x = Math.min(ev.clientX + 14, window.innerWidth - t.offsetWidth - 8), y = Math.min(ev.clientY + 14, window.innerHeight - t.offsetHeight - 8);
+  t.style.left = x + 'px'; t.style.top = y + 'px';
+}
+function nameLabels(g, view, scale) {
+  g.font = '600 ' + Math.round(scale * 5.2) + 'px "IBM Plex Sans", sans-serif'; g.fillStyle = COL.txt; g.textBaseline = 'middle';
+  const place = {Abu: 'above', Nva: 'above', Nle: 'below', Dab: 'left', mAsp: 'below'};
+  R.molecules.forEach(m => {
+    const px = R.molPixels[m.name], xs = px.map(p => p[0]), ys = px.map(p => p[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    let x = (x0 + x1) / 2, y = y0 - 6; g.textAlign = 'center';
+    if (place[m.name] === 'below') y = y1 + 7;
+    if (place[m.name] === 'left') { x = x0 - 6; y = (y0 + y1) / 2 + 6; g.textAlign = 'right'; }
+    g.fillText(m.name, (x - view.x0 + 0.5) * scale, (y - view.y0 + 0.5) * scale);
+  });
+}
+function drawField() {
+  const cv = $('field'), g = drawPixels(cv, VIEW, 4, 'stereo');
+  nameLabels(g, VIEW, 4);
+  const c = R.centres[st.centre], a = R.atoms[c.atom];
+  g.strokeStyle = COL.cyan; g.lineWidth = 1.5;
+  g.strokeRect((a.x - 15 - VIEW.x0 + 0.5) * 4, (a.y - 12 - VIEW.y0 + 0.5) * 4, 30 * 4, 24 * 4);
+}
+
+// ------------------------------------------------------------------ zoom on one stereocenter
+function drawZoom() {
+  const c = R.centres[st.centre], a = R.atoms[c.atom], sc = 18;
+  const view = {x0: Math.round(a.x) - 14, x1: Math.round(a.x) + 14, y0: Math.round(a.y) - 11, y1: Math.round(a.y) + 11};
+  const cv = $('zoom'), g = drawPixels(cv, view, sc, 'stereo');
+  g.strokeStyle = COL.line; g.lineWidth = 1;
+  for (let x = 0; x <= view.x1 - view.x0 + 1; x++) { g.beginPath(); g.moveTo(x * sc + 0.5, 0); g.lineTo(x * sc + 0.5, cv.height); g.stroke(); }
+  for (let y = 0; y <= view.y1 - view.y0 + 1; y++) { g.beginPath(); g.moveTo(0, y * sc + 0.5); g.lineTo(cv.width, y * sc + 0.5); g.stroke(); }
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  R.atoms.forEach(at => {
+    if (!at.pixels.every(p => p[0] >= view.x0 && p[0] <= view.x1 && p[1] >= view.y0 && p[1] <= view.y1)) return;
+    const xs = at.pixels.map(p => p[0]), ys = at.pixels.map(p => p[1]);
+    const k = R.centres.findIndex(cc => cc.atom === at.id);
+    g.font = '600 ' + (k >= 0 ? 13 : 14) + 'px "IBM Plex Sans", sans-serif';
+    g.fillStyle = '#06101f';
+    g.fillText(k >= 0 ? cShort(R.centres[k]) : at.el, ((Math.min(...xs) + Math.max(...xs)) / 2 - view.x0 + 0.5) * sc, ((Math.min(...ys) + Math.max(...ys)) / 2 - view.y0 + 0.5) * sc + 1);
+  });
+  // depth tags on the two marked substituents
+  g.font = '500 12.5px "IBM Plex Sans", sans-serif';
+  c.glyphs.forEach(gl => {
+    const front = st.pol === 'K' ? !gl.apexAtCentre : gl.apexAtCentre, p = R.pos[gl.substituent];
+    const dx = p[0] - a.x, dy = p[1] - a.y, L = Math.hypot(dx, dy) || 1;
+    const tx = (p[0] + dx / L * 3.4 - view.x0 + 0.5) * sc, ty = (p[1] + dy / L * 3.0 - view.y0 + 0.5) * sc;
+    const label = subName(gl) + ' ' + (front ? 'in front' : 'behind');
+    const w = g.measureText(label).width + 12, x = Math.max(4, Math.min(cv.width - w - 4, tx - w / 2)), y = Math.max(4, Math.min(cv.height - 24, ty - 10));
+    g.fillStyle = '#0b1326'; g.strokeStyle = COL.dim; g.lineWidth = 1;
+    g.beginPath(); g.roundRect(x, y, w, 20, 6); g.fill(); g.stroke();
+    g.fillStyle = COL.txt; g.textAlign = 'left'; g.fillText(label, x + 6, y + 10.5);
+  });
+  const lab = st.pol === 'K' ? c.labelK : c.labelW;
+  $('zoomCap').textContent = cName(c) + ': ' + c.glyphs.map(gl => 'the mark on ' + cShort(c) + '–' + subName(gl) + ' has its single pixel at ' + (gl.apexAtCentre ? 'the carbon' : 'the ' + subName(gl))).join('; ') +
+    '. With the selected depth rule this center is ' + lab + '.';
+}
+function selectCentre(k) {
+  st.centre = k;
+  [...$('centreBtns').children].forEach((b, i) => b.setAttribute('aria-pressed', i === k));
+  [...$('tblMarks').tBodies[0].rows].forEach((r, i) => r.classList.toggle('sel', i === k));
+  drawField(); drawZoom();
+}
+
+// ------------------------------------------------------------------ chance
+let MC = {n: 0, hist: new Array(13).fill(0), max: 0, twoEach: 0, run: false};
+function drawChance() {
+  const W = 760, H = 300, L = 64, Rm = 18, T = 14, B = 46, pmf = R.nullModel.pmf, lo = -11;
+  const x = k => L + (k + 0.5) * (W - L - Rm) / 13, y = p => T + (Math.log10(Math.max(p, 1e-11)) / lo) * (H - T - B);
+  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Probability of each number of marks on a stereocenter, exact and from random draws" style="width:100%;height:auto;display:block">';
+  for (let e = 0; e >= lo; e -= 2) {
+    s += '<line x1="' + L + '" x2="' + (W - Rm) + '" y1="' + y(Math.pow(10, e)) + '" y2="' + y(Math.pow(10, e)) + '" stroke="' + COL.line + '" stroke-width="1"/>';
+    s += '<text x="' + (L - 8) + '" y="' + (y(Math.pow(10, e)) + 4) + '" fill="' + COL.dim + '" font-size="11" text-anchor="end">' + (e === 0 ? '1' : '10' + String(e).split('').map(c => SUP[c]).join('')) + '</text>';
+  }
+  for (let k = 0; k <= 12; k++) {
+    const top = y(pmf[k]), bw = 14;
+    s += '<path d="M' + (x(k) - bw / 2) + ' ' + (H - B) + ' V' + (top + 4) + ' q0 -4 4 -4 h' + (bw - 8) + ' q4 0 4 4 V' + (H - B) + ' Z" fill="' + COL.cyan + '"><title>' + k + ' of 12 on a stereocenter · exact probability ' + sci(pmf[k]) + '</title></path>';
+    s += '<text x="' + x(k) + '" y="' + (H - B + 16) + '" fill="' + COL.dim + '" font-size="11.5" text-anchor="middle">' + k + '</text>';
+    if (MC.hist[k]) s += '<circle cx="' + x(k) + '" cy="' + y(MC.hist[k] / MC.n) + '" r="4.5" fill="' + COL.amber + '" stroke="' + COL.bg + '" stroke-width="2"><title>' + k + ' of 12 · seen in ' + group(MC.hist[k]) + ' of ' + group(MC.n) + ' draws</title></circle>';
+  }
+  s += '<text x="' + ((L + W - Rm) / 2) + '" y="' + (H - 8) + '" fill="' + COL.dim + '" font-size="12" text-anchor="middle">how many of the 12 randomly chosen marks touch a stereocenter</text>';
+  s += '<text x="14" y="' + ((T + H - B) / 2) + '" fill="' + COL.dim + '" font-size="12" text-anchor="middle" transform="rotate(-90 14 ' + ((T + H - B) / 2) + ')">probability</text>';
+  const ax = x(12), ay = y(pmf[12]);
+  const ty = y(1e-2);
+  s += '<line x1="' + ax + '" y1="' + (ty + 26) + '" x2="' + ax + '" y2="' + (ay - 7) + '" stroke="' + COL.dim + '" stroke-width="1"/>';
+  s += '<text x="' + (W - Rm) + '" y="' + ty + '" fill="' + COL.txt + '" font-size="12.5" text-anchor="end">the message: 12 of 12</text>';
+  s += '<text x="' + (W - Rm) + '" y="' + (ty + 17) + '" fill="' + COL.dim + '" font-size="11.5" text-anchor="end">probability ' + sci(pmf[12]) + '</text>';
+  s += '</svg>';
+  $('chance').innerHTML = s;
+  $('mcInfo').textContent = MC.n ? group(MC.n) + ' draws · most marks on a stereocenter in one draw: ' + MC.max + ' of 12 · draws with two on each stereocenter: ' + MC.twoEach : '';
+  const tb = $('tblChance').tBodies[0]; tb.innerHTML = '';
+  for (let k = 0; k <= 12; k++) tb.insertAdjacentHTML('beforeend', '<tr><td class="num">' + k + '</td><td class="num">' + sci(pmf[k]) + '</td><td class="num">' + group(MC.hist[k]) + '</td></tr>');
+}
+function mcBatch(n) {
+  const nm = R.marks.length, deck = MC.deck || (MC.deck = Int32Array.from({length: nm}, (_, i) => i)), on = MC.on, per = MC.per, cnt = new Int8Array(R.centres.length);
+  for (let it = 0; it < n; it++) {
+    let k = 0; cnt.fill(0);
+    for (let i = 0; i < 12; i++) {
+      const j = i + ((Math.random() * (nm - i)) | 0), t = deck[i]; deck[i] = deck[j]; deck[j] = t;
+      if (on[deck[i]]) { k++; const cs = per[deck[i]]; for (let q = 0; q < cs.length; q++) cnt[cs[q]]++; }
+    }
+    MC.hist[k]++; if (k > MC.max) MC.max = k;
+    if (k === 12 && cnt.every(v => v === 2)) MC.twoEach++;
+  }
+  MC.n += n;
+}
+function mcSetup() {
+  MC.on = new Uint8Array(R.marks.length); MC.per = R.marks.map(() => []);
+  R.centres.forEach((c, k) => R.marks.forEach((m, i) => { if (m.ends.some(o => (o.kind === 'a' ? o.i : -1) === c.atom)) { MC.on[i] = 1; MC.per[i].push(k); } }));
+}
+function mcLoop() {
+  if (!MC.run) return;
+  mcBatch(40000); drawChance();
+  if (MC.n >= 20000000) { MC.run = false; $('mcBtn').textContent = 'Draw again'; $('mcBtn').setAttribute('aria-pressed', 'false'); return; }
+  requestAnimationFrame(mcLoop);
+}
+
+// ------------------------------------------------------------------ configuration
+function drawGrid() {
+  const el = $('grid64'), cols = [];
+  for (let b = 0; b < 16; b++) cols.push([3, 2, 1, 0].map(k => (b >> k) & 1 ? 'R' : 'S').join(''));
+  const rows = [['S', 'S', '(2S,3S) threo'], ['S', 'R', '(2S,3R) erythro'], ['R', 'S', '(2R,3S) erythro'], ['R', 'R', '(2R,3R) threo']];
+  let h = '<div class="r">mAsp ↓ · Abu Nva Nle Dab →</div>' + cols.map(c => '<div class="h">' + c + '</div>').join('');
+  rows.forEach(r => {
+    h += '<div class="r">' + r[2] + '</div>';
+    cols.forEach(c => {
+      const cfg = c.split('').concat([r[0], r[1]]), iso = R.isomers.find(i => i.cfg.join('') === cfg.join(''));
+      const inside = st.filter === 0 || (st.filter === 1 && iso.sameAlpha) || (st.filter === 2 && iso.sameAlpha && iso.c3ok);
+      const now = (st.pol === 'K' ? iso.K : iso.W) && st.filter === 2;
+      const why = iso.sameAlpha ? (iso.c3ok ? 'compatible with the drawing' : 'excluded: the marks at C3 make mAsp erythro') : 'excluded: the five Cα do not have the same handedness';
+      h += '<div class="cell ' + (now ? 'now' : inside ? 'in' : 'out') + '" title="Abu ' + cfg[0] + ', Nva ' + cfg[1] + ', Nle ' + cfg[2] + ', Dab ' + cfg[3] + ', mAsp (2' + cfg[4] + ',3' + cfg[5] + ') — ' + why + '"></div>';
+    });
+  });
+  el.innerHTML = h;
+}
+function drawConfig() {
+  const lab = c => st.pol === 'K' ? c.labelK : c.labelW, by = n => R.centres.find(c => c.mol === n && c.role === 'C2'), c3 = R.centres.find(c => c.role === 'C3');
+  const series = lab(by('Abu')) === 'S' ? 'the L kit' : 'the D kit, mirror image of the L kit';
+  $('kit').textContent = ['Abu', 'Nva', 'Nle', 'Dab'].map(n => '(' + lab(by(n)) + ')-' + n).join(' · ') + ' · (2' + lab(by('mAsp')) + ',3' + lab(c3) + ')-mAsp — ' + series;
+  const tb = $('tblCfg').tBodies[0]; tb.innerHTML = '';
+  R.centres.forEach(c => {
+    const f = c.glyphs.find(g => (st.pol === 'K' ? !g.apexAtCentre : g.apexAtCentre)), b = c.glyphs.find(g => g !== f);
+    tb.insertAdjacentHTML('beforeend', '<tr><td>' + cName(c) + '</td><td>' + subName(f) + '</td><td>' + subName(b) + '</td><td class="mono">' + lab(c) + '</td></tr>');
+  });
+  $('polK').setAttribute('aria-pressed', st.pol === 'K'); $('polW').setAttribute('aria-pressed', st.pol === 'W');
+  ['f0', 'f1', 'f2'].forEach((id, k) => $(id).setAttribute('aria-pressed', st.filter === k));
+  drawGrid(); drawLift(); drawZoom();
+}
+function drawLift() {
+  const cv = $('lift'), W = 520, H = 420, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px';
+  const g = cv.getContext('2d'); g.scale(dpr, dpr); g.fillStyle = COL.bg; g.fillRect(0, 0, W, H);
+  const mol = R.molecules.find(m => m.name === st.mol), ids = mol.atoms, z = new Map();
+  R.centres.filter(c => c.mol === st.mol).forEach(c => c.glyphs.forEach(gl => {
+    const front = st.pol === 'K' ? !gl.apexAtCentre : gl.apexAtCentre, stack = [gl.substituent], seen = new Set([c.atom, gl.substituent]);
+    while (stack.length) { const a = stack.pop(); z.set(a, front ? 9 : -9); R.nbr[a].forEach(([b]) => { if (!seen.has(b)) { seen.add(b); stack.push(b); } }); }
+  }));
+  const cx = ids.reduce((s, a) => s + R.pos[a][0], 0) / ids.length, cy = ids.reduce((s, a) => s + R.pos[a][1], 0) / ids.length;
+  const cyw = Math.cos(st.yaw), syw = Math.sin(st.yaw), cp = Math.cos(st.pitch), sp = Math.sin(st.pitch), P = new Map();
+  let ext = 1;
+  ids.forEach(a => {
+    const X = R.pos[a][0] - cx, Y = -(R.pos[a][1] - cy), Z = z.get(a) || 0;
+    const x1 = X * cyw + Z * syw, z1 = -X * syw + Z * cyw, y2 = Y * cp - z1 * sp, z2 = Y * sp + z1 * cp;
+    P.set(a, [x1, y2, z2]); ext = Math.max(ext, Math.abs(x1), Math.abs(y2));
+  });
+  const sc = Math.min(W, H) * 0.44 / ext, sx = p => W / 2 + p[0] * sc, sy = p => H / 2 - p[1] * sc;
+  const prim = [];
+  ids.forEach(a => R.nbr[a].forEach(([b, order]) => { if (a < b) prim.push({t: 'b', a, b, order, d: (P.get(a)[2] + P.get(b)[2]) / 2 - 0.01}); }));
+  ids.forEach(a => prim.push({t: 'a', a, d: P.get(a)[2]}));
+  prim.sort((p, q) => p.d - q.d);
+  const cset = new Map(R.centres.map(c => [c.atom, c]));
+  prim.forEach(p => {
+    if (p.t === 'b') {
+      const A = P.get(p.a), B = P.get(p.b), dx = sx(B) - sx(A), dy = sy(B) - sy(A), L = Math.hypot(dx, dy) || 1, ox = -dy / L * 3, oy = dx / L * 3;
+      g.strokeStyle = COL.dim; g.lineWidth = 2; g.lineCap = 'round';
+      (p.order === 2 ? [-1, 1] : [0]).forEach(k => { g.beginPath(); g.moveTo(sx(A) + ox * k, sy(A) + oy * k); g.lineTo(sx(B) + ox * k, sy(B) + oy * k); g.stroke(); });
+    } else {
+      const el = ({1: 'H', 6: 'C', 7: 'N', 8: 'O'})[R.Zall[p.a]], q = P.get(p.a), r = ({H: 5, C: 10, N: 10.5, O: 11})[el] * (1 + q[2] * 0.012);
+      g.beginPath(); g.arc(sx(q), sy(q), r, 0, 2 * Math.PI); g.fillStyle = CPK[el]; g.fill();
+      g.lineWidth = cset.has(p.a) ? 2.5 : 1; g.strokeStyle = cset.has(p.a) ? COL.cyan : COL.bg; g.stroke();
+      if (el !== 'H') { g.fillStyle = '#ffffff'; g.font = '600 11px "IBM Plex Sans", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(el, sx(q), sy(q) + 0.5); }
+      if (cset.has(p.a)) { const c = cset.get(p.a); g.fillStyle = COL.txt; g.font = '600 12.5px "IBM Plex Mono", monospace'; g.textAlign = 'left'; g.fillText((st.pol === 'K' ? c.labelK : c.labelW), sx(q) + r + 5, sy(q) - r - 2); }
+    }
+  });
+  g.fillStyle = COL.dim; g.font = '12px "IBM Plex Sans", sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  g.fillText(mol.name + ' · ' + mol.full + ' · stereocenters ringed', 12, H - 12);
+}
+
+// ------------------------------------------------------------------ six points
+function drawPoints(hi) {
+  const cv = $('pts'), sc = 4, g = drawPixels(cv, VIEW, sc, 'points');
+  nameLabels(g, VIEW, sc);
+  const X = x => (x - VIEW.x0 + 0.5) * sc, Y = y => (y - VIEW.y0 + 0.5) * sc;
+  R.points.forEach((p, k) => {
+    g.strokeStyle = COL.rose; g.lineWidth = k === hi ? 2.5 : 1.3; g.globalAlpha = k === hi || hi === undefined || hi === null ? 0.95 : 0.4;
+    p.distances.slice(0, 2).forEach(d => { g.beginPath(); g.moveTo(X(p.x), Y(p.y)); g.lineTo(X(d.at[0]), Y(d.at[1])); g.stroke(); });
+    g.globalAlpha = 1; g.beginPath(); g.arc(X(p.x), Y(p.y), k === hi ? 8 : 6, 0, 2 * Math.PI); g.fillStyle = COL.rose; g.fill(); g.lineWidth = 2; g.strokeStyle = COL.bg; g.stroke();
+  });
+  [...$('tblPts').tBodies[0].rows].forEach((r, i) => r.classList.toggle('sel', i === hi));
+}
+
+// ------------------------------------------------------------------ assembly
+function fill() {
+  buildIndex(); mcSetup();
+  $('nBent').textContent = R.marks.filter(m => m.bent).length; $('nStraight').textContent = R.marks.filter(m => !m.bent).length;
+  const cb = $('centreBtns'), tb = $('tblMarks').tBodies[0];
+  R.centres.forEach((c, k) => {
+    const b = document.createElement('button'); b.textContent = cName(c); b.onclick = () => selectCentre(k); cb.appendChild(b);
+    const at = c.glyphs.find(g => g.apexAtCentre), aw = c.glyphs.find(g => !g.apexAtCentre), cell = g => cShort(c) + '–' + subName(g) + ', single pixel at (' + g.apex[0] + ', ' + g.apex[1] + ')';
+    const tr = tb.insertRow(); tr.className = 'pick'; tr.onclick = () => selectCentre(k);
+    tr.innerHTML = '<td>' + cName(c) + '</td><td>' + cell(at) + '</td><td>' + cell(aw) + '</td>';
+  });
+  const f = $('field');
+  f.addEventListener('mousemove', ev => { const h = pixelAt(f, VIEW, ev); tip(ev, h ? describe(h.info) + ' · pixel (' + h.x + ', ' + h.y + ')' : ''); });
+  f.addEventListener('mouseleave', ev => tip(ev, ''));
+  f.addEventListener('click', ev => {
+    const h = pixelAt(f, VIEW, ev); if (!h) return;
+    const mol = h.info.kind === 'atom' ? h.info.a.mol : h.info.kind === 'mark' ? h.info.m.mol : h.info.kind === 'H' ? R.atoms[h.info.h.on].mol : null; if (!mol) return;
+    let best = -1, bd = 1e9; R.centres.forEach((c, k) => { if (c.mol !== mol) return; const a = R.atoms[c.atom], d = Math.hypot(a.x - h.x, a.y - h.y); if (d < bd) { bd = d; best = k; } });
+    if (best >= 0) selectCentre(best);
+  });
+  // chance
+  $('nOn').textContent = R.nullModel.marksOnCentres;
+  $('kWays').textContent = sci(Number(R.nullModel.ways)); $('kGood').textContent = group(R.nullModel.twoPerCentre); $('kP').textContent = sci(R.nullModel.probability);
+  $('mcBtn').onclick = () => {
+    if (MC.n >= 20000000) { MC.n = 0; MC.hist.fill(0); MC.max = 0; MC.twoEach = 0; }
+    MC.run = !MC.run; $('mcBtn').textContent = MC.run ? 'Pause' : 'Resume random draws'; $('mcBtn').setAttribute('aria-pressed', MC.run); if (MC.run) mcLoop();
+  };
+  // configuration
+  $('polK').onclick = () => { st.pol = 'K'; drawConfig(); }; $('polW').onclick = () => { st.pol = 'W'; drawConfig(); };
+  ['f0', 'f1', 'f2'].forEach((id, k) => { $(id).onclick = () => { st.filter = k; drawConfig(); }; });
+  const mb = $('molBtns');
+  ['Abu', 'Nva', 'Nle', 'Dab', 'mAsp'].forEach(n => { const b = document.createElement('button'); b.textContent = n; b.setAttribute('aria-pressed', n === st.mol); b.onclick = () => { st.mol = n; [...mb.children].forEach(x => x.setAttribute('aria-pressed', x.textContent === n)); drawLift(); }; mb.appendChild(b); });
+  $('vFlat').onclick = () => { st.yaw = 0; st.pitch = 0; drawLift(); }; $('vTilt').onclick = () => { st.yaw = -0.62; st.pitch = 0.34; drawLift(); };
+  const lf = $('lift'); let drag = null; lf.style.touchAction = 'none'; lf.style.cursor = 'grab';
+  lf.addEventListener('pointerdown', ev => { drag = [ev.clientX, ev.clientY, st.yaw, st.pitch]; lf.setPointerCapture(ev.pointerId); });
+  lf.addEventListener('pointermove', ev => { if (!drag) return; st.yaw = drag[2] + (ev.clientX - drag[0]) * 0.01; st.pitch = Math.max(-1.4, Math.min(1.4, drag[3] + (ev.clientY - drag[1]) * 0.01)); drawLift(); });
+  lf.addEventListener('pointerup', () => { drag = null; });
+  // points
+  const tp = $('tblPts').tBodies[0];
+  R.points.forEach((p, k) => {
+    const tr = tp.insertRow(); tr.className = 'pick';
+    tr.innerHTML = '<td class="mono">(' + p.x + ', ' + p.y + ')</td>' + p.distances.slice(0, 3).map(d => '<td>' + d.mol + ' <span class="mono">' + d.d.toFixed(1) + '</span></td>').join('');
+    tr.onmouseenter = () => drawPoints(k); tr.onmouseleave = () => drawPoints(null);
+  });
+  const ch = $('chain'), cnt = (a, b) => R.gaps[[a, b].sort().join('-')] || 0;
+  R.chain.forEach((n, k) => {
+    ch.insertAdjacentHTML('beforeend', '<span class="n">' + n + '</span>');
+    if (k < R.chain.length - 1) { const c = cnt(n, R.chain[k + 1]); ch.insertAdjacentHTML('beforeend', '<span class="e" title="' + c + ' isolated pixel' + (c > 1 ? 's' : '') + '">' + '<i class="d"></i>'.repeat(c) + '</span>'); }
+  });
+  const pc = $('pts');
+  pc.addEventListener('mousemove', ev => {
+    const r = pc.getBoundingClientRect(), fx = VIEW.x0 + (ev.clientX - r.left) / r.width * (VIEW.x1 - VIEW.x0 + 1) - 0.5, fy = VIEW.y0 + (ev.clientY - r.top) / r.height * (VIEW.y1 - VIEW.y0 + 1) - 0.5;
+    let hit = null; R.points.forEach((p, k) => { if (Math.hypot(p.x - fx, p.y - fy) < 5) hit = k; });
+    drawPoints(hit);
+    tip(ev, hit === null ? '' : 'Isolated pixel (' + R.points[hit].x + ', ' + R.points[hit].y + ') · ' + R.points[hit].distances.slice(0, 3).map(d => d.mol + ' ' + d.d.toFixed(1) + ' px').join(' · '));
+  });
+  pc.addEventListener('mouseleave', ev => { drawPoints(null); tip(ev, ''); });
+  // verified
+  renderChecks();
+  $('xJson').onclick = () => {
+    const out = {what: 'A Sign in Space: stereo channel, derived in the browser from the 8212 transmitted bytes', sha256: S.SHA256, generations: R.generations, date: new Date().toISOString(),
+      bentMarks: R.centres.map(c => ({center: cName(c), labelApexInFront: c.labelK, labelWideEndInFront: c.labelW, marks: c.glyphs.map(g => ({bondTo: g.element, singlePixelAt: g.apexAtCentre ? 'center' : g.element, apexPixel: g.apex, pixels: g.pixels}))})),
+      chance: R.nullModel, isolatedPixels: R.points.map(p => ({x: p.x, y: p.y, gap: p.gap, distances: p.distances.map(d => [d.mol, +d.d.toFixed(2)])})), pointsPerGap: R.gaps, checks: R.checks};
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], {type: 'application/json'})); a.download = 'asis-stereo.json'; a.click();
+  };
+  $('xPng').onclick = () => { const a = document.createElement('a'); a.href = $('field').toDataURL('image/png'); a.download = 'asis-stereo-bent-marks.png'; a.click(); };
+  ['s-draw', 's-chance', 's-config', 's-points', 's-verified'].forEach(id => { $(id).hidden = false; });
+  selectCentre(R.centres.findIndex(c => c.mol === 'mAsp' && c.role === 'C3'));
+  drawChance(); drawConfig(); drawPoints(null);
+  if (!reduced) { mcBatch(200000); drawChance(); }
+}
+function renderChecks() {
+  const ul = $('checks'); ul.innerHTML = '';
+  R.checks.forEach(c => ul.insertAdjacentHTML('beforeend', '<li><span class="m ' + (c.ok ? 'ok' : 'ko') + '">' + (c.ok ? '✓' : '✗') + '</span><span>' + c.name + '</span><span class="val">' + c.value + '</span></li>'));
+  const n = R.checks.filter(c => c.ok).length, all = n === R.checks.length;
+  $('vTitle').textContent = n + ' of ' + R.checks.length + ' statements hold';
+  $('verdict').innerHTML = '<span class="' + (all ? 'ok' : 'ko') + '">' + (all ? '✓' : '✗') + '</span> ' + n + ' of ' + R.checks.length + ' statements verified from the bytes · 64 stereoisomers → 2 · chance ' + sci(R.nullModel.probability);
+}
+async function extraChecks(raw) {
+  try {
+    if (window.crypto && crypto.subtle) {
+      const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', raw))].map(b => b.toString(16).padStart(2, '0')).join('');
+      R.checks.unshift({name: 'SHA-256 of the 8212 bytes', ok: h === S.SHA256, value: h.slice(0, 16) + '…'});
+    }
+    const resp = await fetch('binaire.bin');
+    if (resp.ok) { const f = new Uint8Array(await resp.arrayBuffer()); R.checks.splice(1, 0, {name: 'binaire.bin on this server is the embedded message, byte for byte', ok: f.length === raw.length && f.every((v, i) => v === raw[i]), value: f.length + ' bytes'}); }
+  } catch (e) { /* no fetch under file://: the embedded copy is used */ }
+  renderChecks();
+}
+function start() {
+  const raw = window.ASISProofs.payload().raw, T = S.generationsOf(raw), g = S.unpack(raw);
+  let t = 0;
+  (function chunk() {
+    const end = Math.min(t + 700, T);
+    for (; t < end; t++) S.step(g, t);
+    $('bar').firstElementChild.style.width = (100 * t / T) + '%';
+    $('stage').textContent = 'Generation ' + t + ' of ' + T;
+    if (t < T) { setTimeout(chunk, 0); return; }
+    try { R = S.analyse(raw, g); } catch (e) { $('err').textContent = e.message; return; }
+    $('stage').textContent = 'Decoded: 6625 generations, 625 pixels, 5 molecules, 6 stereocenters.';
+    fill(); extraChecks(raw);
+  })();
+}
+start();
+</script>
+</body>
+</html>

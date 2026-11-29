@@ -82,7 +82,7 @@ Browser: any modern Chromium/Firefox/Safari. Three.js r128 is loaded from a CDN.
 
 ## 3. The pages
 
-Ten standalone instruments. `index.html` is the hub; the rest are launched from it.
+Eleven standalone instruments. `index.html` is the hub; the rest are launched from it.
 
 ### `index.html` — the narrative hub
 Scroll-driven story of the whole decode over a fixed 3D molecular stage (starfield + nebula),
@@ -103,6 +103,16 @@ A ten-step interactive walkthrough of the kit: census → element assignment →
   enantiomer**, drag-orbit / wheel-zoom, ← → to step.
 - **Exports:** PNG (high-DPI), **SDF/MOL** (3D coordinates + bonds), JSON — all signed with
   embedded provenance.
+
+### `asis-stereo.html` — the stereo channel
+The stereochemistry carried by the drawing, re-derived live from the bytes: 12 of the 95 bond
+segments are bent, two on each of the six stereocenters and nowhere else.
+- **Views:** the decoded field with the bent marks and the stereocenters highlighted (hover any
+  pixel, click a molecule to zoom on its stereocenter); the chance test (exact probabilities with
+  a live random draw); the 64 → 2 stereoisomer grid under the two depth rules; a drag-to-turn
+  relief view of each molecule; the six points and the chain they mark.
+- **Verified panel:** every statement is an assertion recomputed in the browser.
+- **Exports:** JSON (all derived numbers), PNG. Deep link: `?pol=W` selects the other depth rule.
 
 ### `asis-assembly-lab.html` — the assembly laboratory
 Atom-exact census across assembly states: **Kit (5 free monomers)**, **Linear pentapeptide**,
@@ -170,6 +180,7 @@ Reused across pages — do not reinvent.
 | `asis-sota.js` | `ASISSota.{enhance, environment, polish, composer, starfield, nebula}` | three.js r128 post-processing (bloom/FXAA), matte materials, starfield + nebula backdrop. **Colour-true grade:** tone-mapping off, no sRGB re-encode, bloom a whisper. |
 | `asis-fx.js` | `ASISFx.{overlay, aurora, bloom}` | DOM aurora backdrop, vignette, SVG-noise grain, optional scanline; a 2D-canvas additive-bloom compositor. |
 | `asis-refs.js` | `window.ASIS_REFS` — `monomers`, `refs`, `groups`, `abioticLabel`, `refLink()`, `monomerLine()`, `sectionHTML()`, `chemblURL()` | Single source of truth for chemistry (ChEMBL, EMBL-EBI) and literature (PubMed/DOI) citations. |
+| `asis-stereo.js` | `window.ASISStereo` — `analyse()`, `decode()`, `step()`, `components()` | Drawing → bond graph → stereocenters → bent marks → CIP labels under both depth rules; chance model; six-point gap table. No DOM: also runs under Node. |
 | `asis-proofs.js` | `window.ASISProofs` — `stepM()`, `census()`, `headerProof()`, `footerProof()`, `derive()` | Embeds `binaire.bin` as base64 + the exact CA stepper; recomputes the decode live in-browser. |
 
 **Data assets**
@@ -219,7 +230,19 @@ recomputed live in-browser (see [§6](#6-live-re-derivation--provenance)).
 | Dab | 2,4-diaminobutyric acid | C₄H₁₀N₂O₂ | 1 | moderate (non-proteinogenic) |
 
 Abu → Nva → Nle is the +CH₂ methylene ladder. **6 stereocenters total → 2⁶ = 64 stereoisomers
-(32 enantiomeric pairs).**
+(32 enantiomeric pairs)** for the constitution alone; the drawing narrows this to 2 (below).
+
+**The stereo channel** (`asis-stereo.html`)
+- Of the 95 size-3 segments, **83 are straight and 12 are bent**. The 12 bent ones lie on bonds
+  of the six stereocenters, **two per center, one pointing each way**, and nowhere else. Of the
+  5.5 × 10¹⁴ ways to choose 12 segments among 95, 11 664 do that: **P = 2 × 10⁻¹¹**.
+- Read as depth cues they fix every center relative to the others: the five α-carbons share one
+  handedness (one identical pixel template) and mAsp is the **erythro** isomer. **64 → 2**
+  stereoisomers, a mirror pair: (S)-Abu, (S)-Nva, (S)-Nle, (S)-Dab, (2S,3R)-mAsp if the single
+  pixel of the mark is the near end (the reading proposed on the project's Discord in June 2024),
+  its mirror image if the wide end is. Not confirmed by the authors of the message.
+- The 3D models (the five monomers, the linear and the cyclic pentapeptide) show the first of
+  these two; **View the enantiomer** shows the other.
 
 **Closed-loop pixel → structure validation.** Reconstructing each monomer's bond graph from the
 pixel field (37 heavy–heavy edges + 6 carbonyl second-strokes + 52 heteroatom-H bonds = 95
@@ -234,9 +257,10 @@ reference for 5/5 monomers**, and RDKit canonical SMILES match the reference **5
   not proven certain.
 - **Identity** is fixed by the *drawn bond graph*, not the census: the census alone is a coarse
   invariant — ≈ 50 784 five-monomer sets share C₂₄N₆O₁₂ / 52 H (~15.6 bits of ambiguity).
-- **The Ozma limit is representational, not bandwidth.** The positional channel holds ~5087
-  bits; a 2D constitution encodes ~21.5; chirality needs 6 bits but **0 are encodable** because a
-  2D constitution graph is reflection-invariant (mirroring the field leaves the census identical).
+- **The Ozma limit is representational, not bandwidth — and it is one bit, not six.** The
+  positional channel holds ~5087 bits; a 2D constitution encodes ~21.5; chirality needs 6 bits.
+  The bent marks carry 5 of them (the relative configuration); the sixth, which mirror image, is
+  not encodable in a flat picture without a convention shared with the sender.
 - **The blind clock minimum at 6625 is real.** A gzip complexity dip ~19 % below baseline; across
   60 random 625-pixel seeds the deepest null dip is far shallower (Monte-Carlo P < 0.017).
 
@@ -275,6 +299,7 @@ downloaded artifact carries its own attribution.
 ```
 index.html                        Narrative hub + 3D molecular stage + Verified panel
 asis-kit-3d.html                  10-step 3D kit walkthrough (PNG/SDF/JSON export)
+asis-stereo.html                  The stereo channel: bent marks, chance test, 64 → 2 (JSON/PNG)
 asis-assembly-lab.html            Kit ⇌ peptide atom-exact census (PNG/MOL/STL)
 asis-designer.html                Message design studio (.bin/PNG/JSON/GIF/WebM/ZIP)
 asis-analysis.html                Clock · cone · noise · proofs (tabbed)
@@ -288,6 +313,7 @@ asis-sota.js                      three.js post-processing + starfield/nebula en
 asis-fx.js                        DOM aurora / vignette / grain / 2D bloom
 asis-refs.js                      Chemistry + literature citations (ChEMBL/PubMed)
 asis-proofs.js                    Embedded bytes + exact CA stepper (live re-derivation)
+asis-stereo.js                    Drawing → stereocenters → bent marks → configuration (no DOM)
 asis-references.json             Machine-readable citation export
 
 binaire.bin                       The transmitted message (8212 bytes) — ground truth
