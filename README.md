@@ -125,6 +125,26 @@ segments are bent, two on each of the six stereocenters and nowhere else.
 - **Verified panel:** every statement is an assertion recomputed in the browser.
 - **Exports:** JSON (all derived numbers), PNG. Deep link: `?pol=W` selects the other depth rule.
 
+### `asis-mirror.html` — the mirror pair
+The two kits the drawing allows, in 3D, face to face through the picture itself. The decoded image,
+recomputed from the bytes, is a sheet; the **L kit** (reading K, single pixel nearer) floats in front of
+it and the **D kit** (reading W, wide end nearer) behind it, each molecule registered on its drawing.
+- **Steps:** one picture (face-on, the two kits cast the same image) → two readings (dashed lines join
+  each atom to its image across the picture) → no rotation makes them one (a D molecule turned onto its
+  L twin: NH₂ and H trade places; only a reflection superposes them) → equal in all but handedness
+  (energies, distances, signed volumes, torsions, CIP labels, computed [α]D) → which side is the front
+  (from behind, the same pixels give the D kit).
+- **Models:** RDKit 2026.09 / MMFF94, built from the drawn graph itself (every model atom is a drawn
+  atom or H dot). For each reading, a separate conformer search (400 ETKDG conformers); the model is the
+  minimum within 1 kcal/mol of the lowest that lies closest to that reading of the drawing. The D models
+  are not reflections of the L ones; the page checks that they are mirror images.
+- **Verified panel:** ten statements recomputed in the browser (the engine's statements, both readings,
+  atom-by-atom registration, handedness from the coordinates, fit to each reading, reflection, same
+  projection, non-superposability, distances).
+- **Exports:** SDF for each kit, JSON (models and checks), PNG. Deep links: `?step=1…5`,
+  `&mol=Abu|Nva|mAsp|Dab|Nle`, and on step 3 `&do=rotate|reflect`. Built by
+  `work/mirror_pair/build_mirror_pair.py` and `make_page.py` (outside this repository).
+
 ### `asis-assembly-lab.html` — the assembly laboratory
 Atom-exact census across assembly states: **Kit (5 free monomers)**, **Linear pentapeptide**,
 **Cyclic pentapeptide**, and partial assemblies (1 or 2 bonds) — each with its C/N/O/H/heavy
@@ -265,6 +285,12 @@ Abu → Nva → Nle is the +CH₂ methylene ladder. **6 stereocenters total → 
   its mirror image if the wide end is. Not confirmed by the authors of the message.
 - The 3D models (the five monomers, the linear and the cyclic pentapeptide) show the first of
   these two; **View the enantiomer** shows the other.
+- **The mirror pair** (`asis-mirror.html`) shows both at once. Lifting the drawing into 3D by one
+  reading or the other gives two kits that are reflections of each other through the picture plane:
+  seen face-on they cast the same picture, so no computation on the bytes can tell them apart. The
+  D models, from their own conformer search, coincide with the reflected L models (rms < 0.001 Å);
+  the best rotation leaves 1.37–2.03 Å. Only signed quantities differ, among them the computed
+  optical rotation ((2S,3R)-mAsp +92, its mirror image −92; earlier work, not a measurement).
 
 **Closed-loop pixel → structure validation.** Reconstructing each monomer's bond graph from the
 pixel field (37 heavy–heavy edges + 6 carbonyl second-strokes + 52 bonds to hydrogen = 95
@@ -346,6 +372,7 @@ five molecules of generation 6625 as five amber pixels at their real positions.
 index.html                        Narrative hub + 3D molecular stage + Verified panel
 asis-kit-3d.html                  10-step 3D kit walkthrough (PNG/SDF/JSON export)
 asis-stereo.html                  The stereo channel: bent marks, chance test, 64 → 2 (JSON/PNG)
+asis-mirror.html                  The mirror pair: L and D kits through the picture (SDF/JSON/PNG)
 asis-assembly-lab.html            Kit ⇌ peptide atom-exact census (PNG/MOL/STL)
 asis-designer.html                Message design studio (.bin/PNG/JSON/GIF/WebM/ZIP)
 asis-analysis.html                Clock · cone · noise · proofs (tabbed)

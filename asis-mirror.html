@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Sign in Space — the mirror pair: L kit and D kit</title>
+<meta name="description" content="The two kits the decoded picture allows, face to face through the picture itself: L and D in MMFF94 geometry, mirror images that no rotation superposes, checked in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="electr0sm0g.github.io">
+<meta property="og:title" content="A Sign in Space — the mirror pair: L kit and D kit">
+<meta property="og:description" content="The two kits the decoded picture allows, face to face through the picture itself: L and D in MMFF94 geometry, mirror images that no rotation superposes, checked in your browser.">
+<meta property="og:url" content="https://electr0sm0g.github.io/asis-mirror.html">
+<meta property="og:image" content="https://electr0sm0g.github.io/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Two 256 × 256 bitmaps from binaire.bin: left, the body read directly, 625 scattered dots; right, the same bits after 6625 steps, five small molecule drawings and six points.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Michroma&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+:root{
+  --bg:#060913; --panel:rgba(13,19,34,.92); --line:#223050; --line-soft:#16203a;
+  --txt:#dfe6f5; --txt-dim:#8fa1c7; --amber:#ffc857; --cyan:#52b6e8; --rose:#ff5db0;
+  --C:#4a4f5c; --N:#4f74ff; --O:#ff4d4d; --H:#e6ecf7;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; overflow:hidden; background:var(--bg); color:var(--txt);
+  font-family:'IBM Plex Sans',system-ui,sans-serif; -webkit-font-smoothing:antialiased;
+}
+a{color:var(--cyan)}
+#scene{position:fixed; inset:0; touch-action:none}
+#scene canvas{display:block}
+.l{color:var(--cyan)} .d{color:var(--rose)}
+b.l,b.d{font-weight:600}
+
+header{position:fixed; top:14px; left:18px; z-index:5; max-width:56vw}
+h1{font-family:'Michroma',sans-serif; font-size:14px; font-weight:400; letter-spacing:.14em; margin:0}
+h1 .t{color:var(--amber)}
+.sub{font-size:11.5px; color:var(--txt-dim); margin-top:4px; letter-spacing:.02em}
+.sub a{font-size:11.5px}
+
+#steps{
+  position:fixed; left:18px; bottom:16px; z-index:6; width:372px; max-height:calc(100vh - 110px); overflow:auto;
+  background:var(--panel); border:1px solid var(--line); border-radius:12px;
+  backdrop-filter:blur(11px); padding:14px 16px 15px;
+}
+.stephead{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px}
+.stepno{font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--cyan); letter-spacing:.05em}
+.steptitle{font-family:'Michroma',sans-serif; font-size:12.5px; color:var(--amber); letter-spacing:.06em; margin:2px 0 7px}
+.stepbody{font-size:12px; line-height:1.62; color:var(--txt)}
+.stepbody b{color:var(--amber); font-weight:500}
+.stepbody b.l{color:var(--cyan)} .stepbody b.d{color:var(--rose)}
+.stepbody code{font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--cyan)}
+.stepbody .dim{color:var(--txt-dim)}
+.navbtns{display:flex; gap:7px; margin-top:11px; align-items:center; position:relative}
+button{font:inherit}
+.navbtns button,#stepAction button{
+  background:#101a30; color:var(--txt); border:1px solid var(--line);
+  border-radius:7px; padding:7px 11px; font-size:12px; cursor:pointer;
+}
+.navbtns button:hover,#stepAction button:hover{border-color:var(--amber); color:var(--amber)}
+.navbtns button:disabled,#stepAction button:disabled{opacity:.35; cursor:default}
+#stepBar{flex:1; height:4px; background:var(--line-soft); border-radius:2px; overflow:hidden; margin:0 2px}
+#stepFill{height:100%; width:0; background:var(--amber); transition:width .3s ease}
+#exportBtn{border-color:var(--cyan)!important; color:var(--cyan)!important}
+#checksBtn.ok{border-color:#3f8f6a!important; color:#8fe0b4!important}
+#checksBtn.bad{border-color:var(--rose)!important; color:var(--rose)!important}
+
+#exportMenu{
+  position:absolute; bottom:42px; right:0; z-index:9; width:230px;
+  background:#0b1120; border:1px solid var(--line); border-radius:9px; padding:8px;
+  display:none; box-shadow:0 10px 30px rgba(0,0,0,.5);
+}
+#exportMenu.open{display:block}
+#exportMenu .ehead{font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--txt-dim); margin:2px 4px 7px}
+#exportMenu button{
+  display:flex; justify-content:space-between; width:100%; text-align:left; margin:3px 0;
+  background:#101a30; border:1px solid var(--line); color:var(--txt); border-radius:6px;
+  padding:7px 9px; font-size:12px; cursor:pointer;
+}
+#exportMenu button:hover{border-color:var(--amber); color:var(--amber)}
+#exportMenu button .x{color:var(--txt-dim); font-family:'IBM Plex Mono',monospace; font-size:10.5px}
+#exportMenu .sig{font-size:11px; color:var(--txt); line-height:1.5; margin:8px 4px 2px; border-top:1px solid var(--line-soft); padding-top:7px}
+
+#stepAction{margin-top:11px; display:none; border-top:1px solid var(--line-soft); padding-top:11px}
+#stepAction .arow{display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:7px}
+#stepAction button{padding:6px 9px; font-size:11.5px}
+#stepAction button.prim{background:var(--amber); border-color:var(--amber); color:#131a2c; font-weight:600}
+#stepAction button.active{background:#1a2846; border-color:var(--amber); color:var(--amber)}
+.readout{font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--txt-dim); line-height:1.6; min-height:2.2em}
+.readout b{color:var(--amber); font-weight:500}
+.readout .ok{color:#8fe0b4}
+table.cmp{width:100%; border-collapse:collapse; font-size:11.5px; margin-top:4px}
+table.cmp th,table.cmp td{padding:4px 5px; border-bottom:1px solid var(--line-soft); text-align:left; vertical-align:top}
+table.cmp th{font-weight:500; color:var(--txt-dim); font-size:10.5px; letter-spacing:.04em}
+table.cmp td.v{font-family:'IBM Plex Mono',monospace; font-size:11px; white-space:nowrap}
+table.cmp td.same{color:var(--txt-dim); font-family:'IBM Plex Mono',monospace; font-size:11px}
+.foot{font-size:10.5px; color:var(--txt-dim); line-height:1.55; margin-top:7px}
+
+#gear{
+  position:fixed; top:14px; right:14px; z-index:7; background:var(--panel); color:var(--txt);
+  border:1px solid var(--line); border-radius:8px; padding:7px 11px; font-size:12px;
+  cursor:pointer; backdrop-filter:blur(10px);
+}
+#gear:hover{border-color:var(--amber); color:var(--amber)}
+#opts{
+  position:fixed; top:52px; right:14px; z-index:6; width:224px;
+  background:var(--panel); border:1px solid var(--line); border-radius:10px;
+  backdrop-filter:blur(10px); padding:11px 13px; transition:opacity .16s, transform .16s;
+}
+#opts.closed,#checks.closed{opacity:0; transform:translateX(20px); pointer-events:none}
+.chk{display:flex; gap:9px; align-items:center; font-size:12.5px; margin:8px 0; cursor:pointer}
+.chk input,#opts input[type=range]{accent-color:var(--amber)}
+#opts input[type=range]{width:100%}
+#opts hr{border:0; border-top:1px solid var(--line-soft); margin:10px 0}
+.focusrow{display:flex; flex-wrap:wrap; gap:5px; margin-top:4px}
+.focusrow button{
+  background:#101a30; border:1px solid var(--line); color:var(--txt-dim);
+  border-radius:6px; padding:5px 8px; font-size:11px; cursor:pointer;
+}
+.focusrow button:hover{border-color:var(--amber); color:var(--amber)}
+.focusrow button.active{background:var(--amber); border-color:var(--amber); color:#131a2c; font-weight:600}
+.optlbl{font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--txt-dim); margin:9px 0 3px}
+
+#checks{
+  position:fixed; top:52px; right:14px; z-index:8; width:400px; max-height:calc(100vh - 80px); overflow:auto;
+  background:var(--panel); border:1px solid var(--line); border-radius:10px;
+  backdrop-filter:blur(10px); padding:12px 14px; transition:opacity .16s, transform .16s;
+}
+#checks .chead{font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--txt-dim); margin:2px 0 6px; display:flex; justify-content:space-between}
+#checks .chead button{background:none; border:0; color:var(--txt-dim); cursor:pointer; font-size:12px}
+#checks ol{margin:0 0 10px; padding-left:20px}
+#checks li{font-size:11.5px; line-height:1.5; margin:5px 0}
+#checks li .v{display:block; font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--txt-dim)}
+#checks li.ok::marker{color:#8fe0b4} #checks li.bad::marker{color:var(--rose)}
+#checks li.bad{color:var(--rose)}
+#offline{font-size:11px; line-height:1.55; color:var(--txt)}
+#offline p{margin:0 0 7px}
+#offline code{font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--cyan)}
+
+#legend{
+  position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:5;
+  background:var(--panel); border:1px solid var(--line); border-radius:8px;
+  backdrop-filter:blur(10px); padding:7px 13px; display:flex; gap:12px;
+  font-family:'IBM Plex Mono',monospace; font-size:11px; align-items:center;
+}
+#legend .it{display:flex; gap:5px; align-items:center; color:var(--txt-dim)}
+#legend .dot{width:11px; height:11px; border-radius:50%; display:inline-block}
+#legend .ring{width:11px; height:11px; border-radius:50%; display:inline-block; border:2px solid}
+#legend .ring.l{border-color:var(--cyan)} #legend .ring.d{border-color:var(--rose)}
+#legend .sq{width:10px; height:10px; display:inline-block; background:var(--amber)}
+
+#tip{
+  position:fixed; right:16px; bottom:16px; z-index:4; text-align:right;
+  font-size:11px; color:var(--txt-dim); line-height:1.7; pointer-events:none;
+}
+.lbl3d{
+  display:none; position:fixed; z-index:3; pointer-events:none; transform:translate(-50%,-50%);
+  font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--txt);
+  background:rgba(6,9,19,.74); border:1px solid var(--line); border-radius:5px;
+  padding:2px 6px; white-space:nowrap; letter-spacing:.02em;
+}
+.lbl3d.l{border-color:rgba(82,182,232,.7)} .lbl3d.d{border-color:rgba(255,93,176,.7)}
+.lbl3d .k{font-weight:600} .lbl3d.l .k{color:var(--cyan)} .lbl3d.d .k{color:var(--rose)}
+.lbl3d.c{padding:0 4px; font-size:10px; border-radius:4px}
+#toast{
+  position:fixed; left:50%; bottom:22px; transform:translateX(-50%); z-index:12;
+  background:#0b1120; border:1px solid var(--cyan); color:var(--txt); border-radius:8px;
+  padding:9px 15px; font-family:'IBM Plex Mono',monospace; font-size:12px; opacity:0;
+  transition:opacity .25s; pointer-events:none;
+}
+#toast.show{opacity:1}
+#status{position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); z-index:4; font-family:'IBM Plex Mono',monospace;
+  font-size:12px; color:var(--txt-dim)}
+#err{position:fixed; left:18px; top:70px; z-index:20; color:var(--rose); font-family:'IBM Plex Mono',monospace; font-size:12px;
+  white-space:pre-wrap; margin:0; max-width:60vw}
+@media (max-width:760px){
+  #steps{left:8px; right:8px; bottom:8px; width:auto; max-height:46vh; padding:11px 12px 12px}
+  #legend,#tip{display:none}
+  header{max-width:calc(100vw - 110px); left:12px; top:10px}
+  h1{font-size:12px} .sub{font-size:10.5px} .subtxt{display:none}
+  #checks{left:8px; right:8px; width:auto; top:50px; max-height:calc(54vh - 60px)}
+  #opts{top:48px}
+}
+</style>
+</head>
+<body>
+
+<div id="scene"></div>
+
+<header>
+  <h1>A SIGN IN SPACE — <span class="t">the mirror pair</span></h1>
+  <div class="sub"><span class="subtxt">One picture, two kits: <span class="l">L</span> in front, <span class="d">D</span> behind · MMFF94 geometry · checked in this browser from the 8212 bytes · </span><a href="index.html">← all instruments</a></div>
+</header>
+
+<div id="legend">
+  <div class="it"><span class="dot" style="background:var(--C)"></span>C</div>
+  <div class="it"><span class="dot" style="background:var(--N)"></span>N</div>
+  <div class="it"><span class="dot" style="background:var(--O)"></span>O</div>
+  <div class="it"><span class="dot" style="background:var(--H)"></span>H</div>
+  <div class="it"><span class="ring l"></span>L kit</div>
+  <div class="it"><span class="ring d"></span>D kit</div>
+  <div class="it"><span class="sq"></span>picture</div>
+</div>
+
+<button id="gear">Settings</button>
+<aside id="opts" class="closed">
+  <label class="chk"><input type="checkbox" id="cH" checked> Hydrogens</label>
+  <label class="chk"><input type="checkbox" id="cLines"> Mirror lines</label>
+  <label class="chk"><input type="checkbox" id="cLabels" checked> Labels</label>
+  <label class="chk"><input type="checkbox" id="cSpin"> Auto-rotate</label>
+  <div class="optlbl">Distance from the picture: <span id="sepVal"></span></div>
+  <input type="range" id="sepSlider" min="0" max="200" value="100">
+  <div class="optlbl">Picture brightness</div>
+  <input type="range" id="picSlider" min="0" max="100" value="85">
+  <hr>
+  <div class="optlbl">Focus a molecule</div>
+  <div class="focusrow" id="focusRow"></div>
+</aside>
+
+<aside id="checks" class="closed">
+  <div class="chead"><span>Verified in this browser</span><button id="checksClose" aria-label="Close">✕</button></div>
+  <ol id="checkList"></ol>
+  <div class="chead"><span>Computed offline, embedded in the page</span></div>
+  <div id="offline"></div>
+</aside>
+
+<section id="steps">
+  <div class="stephead">
+    <span class="stepno" id="stepNo"></span>
+    <span class="stepno" id="stepTag"></span>
+  </div>
+  <div class="steptitle" id="stepTitle"></div>
+  <div class="stepbody" id="stepBody"></div>
+  <div id="stepAction"></div>
+  <div class="navbtns">
+    <button id="prev">‹ Prev</button>
+    <div id="stepBar"><div id="stepFill"></div></div>
+    <button id="checksBtn" title="What this page verifies">checking…</button>
+    <button id="exportBtn">⤓</button>
+    <button id="next">Next ›</button>
+    <div id="exportMenu">
+      <div class="ehead">Export</div>
+      <button data-fmt="sdfL">L kit — SDF <span class="x">.sdf</span></button>
+      <button data-fmt="sdfD">D kit — SDF <span class="x">.sdf</span></button>
+      <button data-fmt="json">Models and checks — JSON <span class="x">.json</span></button>
+      <button data-fmt="png">Screenshot — PNG <span class="x">.png</span></button>
+      <div class="sig" id="sigNote"></div>
+    </div>
+  </div>
+</section>
+
+<div id="tip">drag: orbit · wheel or pinch: zoom<br>← → : steps</div>
+<div id="toast"></div>
+<div id="status">decoding binaire.bin…</div>
+<pre id="err"></pre>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="asis-sota.js"></script>
+<script src="asis-proofs.js"></script>
+<script src="asis-stereo.js"></script>
+<script id="data" type="application/json">{"rotation":{"level":"B3LYP/aug-cc-pVDZ linear response, 589.3 nm, C-PCM water, protonated (acid) form, B3LYP/6-31+G(d)/C-PCM geometries, Boltzmann average at 298 K; engine validated on (S)-methyloxirane","source":"work/ozma (rotation_summary.json, sign_robustness.json, ozma_protocol.md)","stability":"probability that the sign of the average survives a random 1 kcal/mol error on each conformer energy","L":{"Abu":{"calc":52.2,"conformers":5,"stability":0.94,"measured":null,"measured_source":null},"Nva":{"calc":36.7,"conformers":8,"stability":0.87,"measured":24.5,"measured_source":"vendor specification quoted in f037: +24.5, c 10, 6 N HCl"},"Nle":{"calc":32.9,"conformers":10,"stability":0.9,"measured":23.0,"measured_source":"vendor specifications quoted in f037: +22 (c 2, 6 N HCl) / +23 (c 5, 5 N HCl)"},"Dab":{"calc":-2.4,"conformers":6,"stability":0.59,"measured":null,"measured_source":null},"mAsp":{"calc":92.4,"conformers":13,"stability":0.98,"measured":null,"measured_source":null}},"controls":{"Ala":{"calc":44.0,"measured":14.8,"stability":0.94},"Asp":{"calc":-18.9,"measured":24.4,"stability":0.6}}},"method":{"source":"binaire.bin (sha256 3239ac27d714bc4490959027e1e6adde51b091c7b0cfda5270ec80d47c589984), drawn graph and readings from asis-stereo.js","rdkit":"2026.09.2","search":"ETKDGv3, 400 conformers per molecule and per reading, seeds 23121 (L) and 3341 (D); MMFF94, up to 20 000 iterations; converged minima of the right stereoisomer kept","model":"for each reading separately: of the MMFF94 minima within 1.0 kcal/mol of the lowest found, the one closest to the drawing lifted by that reading (heavy atoms and marked hydrogens, best proper rotation; marked substituents at ±1.0 Å). Reading K gives the L model, reading W the D model","cip":"RDKit rdCIPLabeler (current CIP rules), stereo perceived from coordinates"},"scale":0.17053,"lift":1.0,"zoff":8.0,"chain":["Abu","Nva","mAsp","Dab","Nle"],"molecules":[{"name":"Abu","full":"2-aminobutanoic acid","formula":"C4H9NO2","smiles_L":"CC[C@H](N)C(=O)O","smiles_D":"CC[C@@H](N)C(=O)O","atoms":[{"pid":0,"el":"O"},{"pid":1,"el":"C"},{"pid":2,"el":"O"},{"pid":3,"el":"N"},{"pid":4,"el":"C"},{"pid":5,"el":"C"},{"pid":7,"el":"C"},{"pid":42,"el":"H"},{"pid":43,"el":"H"},{"pid":44,"el":"H"},{"pid":45,"el":"H"},{"pid":46,"el":"H"},{"pid":47,"el":"H"},{"pid":48,"el":"H"},{"pid":52,"el":"H"},{"pid":53,"el":"H"}],"bonds":[[0,1,2],[1,2,1],[1,4,1],[2,7,1],[3,4,1],[3,8,1],[3,11,1],[4,5,1],[4,9,1],[5,6,1],[5,10,1],[5,13,1],[6,12,1],[6,14,1],[6,15,1]],"L":[[-10.2583,14.8577,-0.9272],[-10.1841,13.9062,-0.1635],[-9.0574,13.6876,0.5425],[-12.5369,13.284,-0.5695],[-11.2936,12.8887,0.1329],[-10.8556,11.4818,-0.2916],[-11.8702,10.4038,0.0664],[-8.4578,14.4122,0.2656],[-12.3365,13.3281,-1.5713],[-11.4927,12.9226,1.2101],[-10.6627,11.4539,-1.3718],[-12.749,14.252,-0.3174],[-12.0795,10.4048,1.1408],[-9.9037,11.2307,0.1926],[-12.8134,10.5444,-0.4702],[-11.4792,9.4168,-0.2011]],"D":[[-10.2583,14.8577,0.9272],[-10.1841,13.9062,0.1635],[-9.0574,13.6876,-0.5425],[-12.5369,13.284,0.5695],[-11.2936,12.8887,-0.1329],[-10.8556,11.4818,0.2916],[-11.8702,10.4038,-0.0664],[-8.4578,14.4122,-0.2656],[-12.3365,13.3281,1.5713],[-11.4927,12.9226,-1.2101],[-10.6627,11.4539,1.3718],[-12.749,14.252,0.3174],[-12.0795,10.4048,-1.1408],[-9.9037,11.2307,-0.1926],[-12.8134,10.5444,0.4702],[-11.4792,9.4168,0.2011]],"centres":[{"atom":4,"role":"C2","ranked":[3,1,5,9],"labelK":"S","labelW":"R","glyphs":[{"sub":9,"apexAtCentre":false},{"sub":3,"apexAtCentre":true}]}],"torsion":{"atoms":[3,4,1,2],"L":173.96,"D":-173.96},"energy":{"L":20.7769,"D":20.7769,"above_lowest":0.152,"lowest_L":20.6254,"lowest_D":20.6254,"minima_L":19,"minima_D":19,"converged_L":400,"converged_D":400},"fit":{"L_K":0.63,"L_W":1.079,"D_W":0.63,"D_K":1.079,"mirror_rms":0.0},"superpose":{"rotation":1.383,"reflection":1.4823055291001411e-06}},{"name":"Nva","full":"norvaline","formula":"C5H11NO2","smiles_L":"CCC[C@H](N)C(=O)O","smiles_D":"CCC[C@@H](N)C(=O)O","atoms":[{"pid":6,"el":"O"},{"pid":8,"el":"C"},{"pid":9,"el":"O"},{"pid":10,"el":"N"},{"pid":11,"el":"C"},{"pid":12,"el":"C"},{"pid":13,"el":"C"},{"pid":14,"el":"C"},{"pid":49,"el":"H"},{"pid":50,"el":"H"},{"pid":51,"el":"H"},{"pid":54,"el":"H"},{"pid":55,"el":"H"},{"pid":56,"el":"H"},{"pid":57,"el":"H"},{"pid":58,"el":"H"},{"pid":59,"el":"H"},{"pid":60,"el":"H"},{"pid":61,"el":"H"}],"bonds":[[0,1,2],[1,2,1],[1,4,1],[2,8,1],[3,4,1],[3,9,1],[3,12,1],[4,5,1],[4,10,1],[5,6,1],[5,11,1],[5,14,1],[6,7,1],[6,13,1],[6,16,1],[7,15,1],[7,17,1],[7,18,1]],"L":[[5.0213,11.1709,-0.967],[5.1466,10.2575,-0.1645],[6.2669,10.1531,0.577],[2.8576,9.4456,-0.5971],[4.1102,9.169,0.1444],[4.6635,7.7851,-0.2216],[3.7213,6.6412,0.1645],[4.3357,5.286,-0.1511],[6.8169,10.9108,0.2864],[2.5672,10.4023,-0.3829],[3.8843,9.2236,1.2154],[5.6264,7.6337,0.2831],[3.0775,9.4718,-1.5953],[3.4959,6.692,1.236],[4.8773,7.7403,-1.298],[4.5479,5.1913,-1.2208],[2.7708,6.7304,-0.3733],[3.6476,4.483,0.1314],[5.2707,5.1409,0.3995]],"D":[[5.0213,11.1709,0.967],[5.1466,10.2575,0.1645],[6.2669,10.1531,-0.577],[2.8576,9.4456,0.5971],[4.1102,9.169,-0.1444],[4.6635,7.7851,0.2216],[3.7213,6.6412,-0.1645],[4.3357,5.286,0.1511],[6.8169,10.9108,-0.2864],[2.5672,10.4023,0.3829],[3.8843,9.2236,-1.2154],[5.6264,7.6337,-0.2831],[3.0775,9.4718,1.5953],[3.4959,6.692,-1.236],[4.8773,7.7403,1.298],[4.5479,5.1913,1.2208],[2.7708,6.7304,0.3733],[3.6476,4.483,-0.1314],[5.2707,5.1409,-0.3994]],"centres":[{"atom":4,"role":"C2","ranked":[3,1,5,10],"labelK":"S","labelW":"R","glyphs":[{"sub":10,"apexAtCentre":false},{"sub":3,"apexAtCentre":true}]}],"torsion":{"atoms":[3,4,1,2],"L":173.61,"D":-173.61},"energy":{"L":20.5924,"D":20.5924,"above_lowest":0.151,"lowest_L":20.4413,"lowest_D":20.4413,"minima_L":48,"minima_D":48,"converged_L":400,"converged_D":400},"fit":{"L_K":0.649,"L_W":1.073,"D_W":0.649,"D_K":1.073,"mirror_rms":0.0},"superpose":{"rotation":1.442,"reflection":4.236305347336849e-06}},{"name":"mAsp","full":"3-methylaspartic acid","formula":"C5H9NO4","smiles_L":"C[C@@H](C(=O)O)[C@H](N)C(=O)O","smiles_D":"C[C@H](C(=O)O)[C@@H](N)C(=O)O","atoms":[{"pid":20,"el":"O"},{"pid":22,"el":"C"},{"pid":23,"el":"O"},{"pid":25,"el":"N"},{"pid":26,"el":"C"},{"pid":27,"el":"O"},{"pid":29,"el":"C"},{"pid":30,"el":"C"},{"pid":31,"el":"C"},{"pid":33,"el":"O"},{"pid":67,"el":"H"},{"pid":69,"el":"H"},{"pid":70,"el":"H"},{"pid":73,"el":"H"},{"pid":75,"el":"H"},{"pid":78,"el":"H"},{"pid":79,"el":"H"},{"pid":80,"el":"H"},{"pid":82,"el":"H"}],"bonds":[[0,1,2],[1,2,1],[1,4,1],[2,10,1],[3,4,1],[3,11,1],[3,14,1],[4,6,1],[4,12,1],[5,7,2],[6,8,1],[6,7,1],[6,16,1],[7,9,1],[8,13,1],[8,17,1],[8,18,1],[9,15,1]],"L":[[11.8236,-2.5214,-1.2344],[12.4222,-3.3199,-0.5284],[13.7652,-3.2933,-0.4649],[10.2996,-4.2342,0.3327],[11.7817,-4.3952,0.3625],[14.0606,-5.9206,1.483],[12.1799,-5.8197,-0.0617],[13.6137,-6.0737,0.3564],[11.9039,-6.1293,-1.5364],[14.4187,-6.5171,-0.6251],[14.0225,-2.5531,-1.0547],[10.001,-4.1905,-0.6454],[12.0965,-4.1898,1.3926],[12.4982,-5.4976,-2.2049],[10.0786,-3.3018,0.691],[15.2891,-6.6212,-0.1858],[11.5906,-6.54,0.5238],[10.8472,-5.9901,-1.784],[12.1557,-7.1713,-1.7647]],"D":[[11.8236,-2.5214,1.2344],[12.4222,-3.3199,0.5284],[13.7652,-3.2933,0.4649],[10.2996,-4.2342,-0.3327],[11.7817,-4.3952,-0.3625],[14.0606,-5.9206,-1.483],[12.1799,-5.8197,0.0617],[13.6137,-6.0737,-0.3564],[11.9039,-6.1293,1.5364],[14.4187,-6.5172,0.6251],[14.0225,-2.5531,1.0547],[10.001,-4.1905,0.6454],[12.0965,-4.1898,-1.3926],[12.4982,-5.4976,2.2049],[10.0786,-3.3018,-0.691],[15.2891,-6.6212,0.1858],[11.5906,-6.54,-0.5238],[10.8472,-5.9901,1.784],[12.1557,-7.1713,1.7647]],"centres":[{"atom":4,"role":"C2","ranked":[3,1,6,12],"labelK":"S","labelW":"R","glyphs":[{"sub":12,"apexAtCentre":false},{"sub":3,"apexAtCentre":true}]},{"atom":6,"role":"C3","ranked":[7,4,8,16],"labelK":"R","labelW":"S","glyphs":[{"sub":8,"apexAtCentre":true},{"sub":16,"apexAtCentre":false}]}],"torsion":{"atoms":[3,4,1,2],"L":173.69,"D":-173.69},"energy":{"L":-10.1487,"D":-10.1487,"above_lowest":0.8,"lowest_L":-10.9487,"lowest_D":-10.9487,"minima_L":37,"minima_D":36,"converged_L":400,"converged_D":400},"fit":{"L_K":1.02,"L_W":1.426,"D_W":1.02,"D_K":1.426,"mirror_rms":0.0},"superpose":{"rotation":2.033,"reflection":9.939085725541367e-06}},{"name":"Dab","full":"2,4-diaminobutanoic acid","formula":"C4H10N2O2","smiles_L":"NCC[C@H](N)C(=O)O","smiles_D":"NCC[C@@H](N)C(=O)O","atoms":[{"pid":34,"el":"O"},{"pid":35,"el":"C"},{"pid":36,"el":"O"},{"pid":37,"el":"N"},{"pid":38,"el":"C"},{"pid":39,"el":"C"},{"pid":40,"el":"C"},{"pid":41,"el":"N"},{"pid":84,"el":"H"},{"pid":85,"el":"H"},{"pid":86,"el":"H"},{"pid":87,"el":"H"},{"pid":88,"el":"H"},{"pid":89,"el":"H"},{"pid":90,"el":"H"},{"pid":91,"el":"H"},{"pid":92,"el":"H"},{"pid":93,"el":"H"}],"bonds":[[0,1,2],[1,2,1],[1,4,1],[2,8,1],[3,4,1],[3,9,1],[3,12,1],[4,5,1],[4,10,1],[5,6,1],[5,11,1],[5,14,1],[6,7,1],[6,13,1],[6,15,1],[7,16,1],[7,17,1]],"L":[[-3.8693,-8.3896,-1.1302],[-4.084,-9.1356,-0.1868],[-3.1223,-9.3754,0.7257],[-6.5216,-9.1209,-0.5142],[-5.4001,-9.86,0.1192],[-5.3867,-11.2955,-0.4183],[-4.4289,-12.2053,0.354],[-4.513,-13.5726,-0.151],[-2.3569,-8.8517,0.406],[-6.4925,-8.1513,-0.1943],[-5.5685,-9.8435,1.2016],[-5.1115,-11.2969,-1.4818],[-6.3297,-9.0601,-1.5182],[-3.3952,-11.8665,0.2422],[-6.4006,-11.7136,-0.351],[-4.6746,-12.1975,1.4214],[-3.9175,-14.1794,0.4117],[-5.4636,-13.9244,-0.0389]],"D":[[-3.8693,-8.3896,1.1302],[-4.084,-9.1356,0.1868],[-3.1223,-9.3754,-0.7257],[-6.5216,-9.1209,0.5142],[-5.4001,-9.86,-0.1192],[-5.3867,-11.2955,0.4183],[-4.4289,-12.2053,-0.354],[-4.513,-13.5726,0.151],[-2.3569,-8.8517,-0.406],[-6.4925,-8.1513,0.1943],[-5.5685,-9.8435,-1.2016],[-5.1115,-11.2969,1.4818],[-6.3297,-9.0601,1.5182],[-3.3952,-11.8665,-0.2422],[-6.4006,-11.7136,0.351],[-4.6746,-12.1975,-1.4214],[-3.9175,-14.1794,-0.4117],[-5.4636,-13.9244,0.0389]],"centres":[{"atom":4,"role":"C2","ranked":[3,1,5,10],"labelK":"S","labelW":"R","glyphs":[{"sub":10,"apexAtCentre":false},{"sub":3,"apexAtCentre":true}]}],"torsion":{"atoms":[3,4,1,2],"L":155.06,"D":-155.06},"energy":{"L":17.2428,"D":17.2428,"above_lowest":0.663,"lowest_L":16.5799,"lowest_D":16.5799,"minima_L":110,"minima_D":112,"converged_L":400,"converged_D":400},"fit":{"L_K":0.883,"L_W":1.21,"D_W":0.883,"D_K":1.21,"mirror_rms":0.0},"superpose":{"rotation":1.369,"reflection":1.4125809851209457e-06}},{"name":"Nle","full":"norleucine","formula":"C6H13NO2","smiles_L":"CCCC[C@H](N)C(=O)O","smiles_D":"CCCC[C@@H](N)C(=O)O","atoms":[{"pid":15,"el":"O"},{"pid":16,"el":"C"},{"pid":17,"el":"O"},{"pid":18,"el":"N"},{"pid":19,"el":"C"},{"pid":21,"el":"C"},{"pid":24,"el":"C"},{"pid":28,"el":"C"},{"pid":32,"el":"C"},{"pid":62,"el":"H"},{"pid":63,"el":"H"},{"pid":64,"el":"H"},{"pid":65,"el":"H"},{"pid":66,"el":"H"},{"pid":68,"el":"H"},{"pid":71,"el":"H"},{"pid":72,"el":"H"},{"pid":74,"el":"H"},{"pid":76,"el":"H"},{"pid":77,"el":"H"},{"pid":81,"el":"H"},{"pid":83,"el":"H"}],"bonds":[[0,1,2],[1,2,1],[1,4,1],[2,9,1],[3,4,1],[3,10,1],[3,13,1],[4,5,1],[4,11,1],[5,6,1],[5,12,1],[5,15,1],[6,7,1],[6,14,1],[6,17,1],[7,8,1],[7,16,1],[7,19,1],[8,18,1],[8,20,1],[8,21,1]],"L":[[-13.7608,0.3278,-0.9325],[-13.6178,-0.5984,-0.1479],[-12.4966,-0.6945,0.5933],[-15.8894,-1.448,-0.5997],[-14.6321,-1.7137,0.1379],[-14.0502,-3.0785,-0.2545],[-14.9695,-4.2498,0.1085],[-14.32,-5.5907,-0.2362],[-15.2269,-6.7574,0.1216],[-11.9617,0.0798,0.3185],[-15.669,-1.3976,-1.5969],[-14.8602,-1.6848,1.2095],[-13.8352,-3.0978,-1.3313],[-16.1993,-0.5017,-0.3672],[-15.1967,-4.2178,1.1811],[-13.0848,-3.2197,0.2483],[-14.0908,-5.6287,-1.3075],[-15.9217,-4.1626,-0.4277],[-16.173,-6.7013,-0.4263],[-13.3713,-5.6951,0.3028],[-15.4501,-6.7665,1.1932],[-14.7429,-7.7055,-0.1327]],"D":[[-13.7608,0.3278,0.9325],[-13.6178,-0.5984,0.1479],[-12.4966,-0.6945,-0.5933],[-15.8894,-1.448,0.5997],[-14.6321,-1.7137,-0.1379],[-14.0502,-3.0785,0.2545],[-14.9695,-4.2498,-0.1085],[-14.32,-5.5907,0.2362],[-15.2269,-6.7574,-0.1216],[-11.9617,0.0798,-0.3185],[-15.669,-1.3976,1.5969],[-14.8602,-1.6848,-1.2095],[-13.8352,-3.0978,1.3313],[-16.1993,-0.5017,0.3672],[-15.1967,-4.2178,-1.1811],[-13.0848,-3.2197,-0.2483],[-14.0908,-5.6287,1.3075],[-15.9217,-4.1626,0.4277],[-16.173,-6.7013,0.4263],[-13.3713,-5.6951,-0.3028],[-15.4501,-6.7665,-1.1932],[-14.7429,-7.7055,0.1327]],"centres":[{"atom":4,"role":"C2","ranked":[3,1,5,11],"labelK":"S","labelW":"R","glyphs":[{"sub":11,"apexAtCentre":false},{"sub":3,"apexAtCentre":true}]}],"torsion":{"atoms":[3,4,1,2],"L":173.59,"D":-173.59},"energy":{"L":20.3806,"D":20.3806,"above_lowest":0.151,"lowest_L":20.2298,"lowest_D":20.2298,"minima_L":98,"minima_D":102,"converged_L":400,"converged_D":400},"fit":{"L_K":0.636,"L_W":1.029,"D_W":0.636,"D_K":1.029,"mirror_rms":0.0},"superpose":{"rotation":1.457,"reflection":2.7735682725207746e-06}}],"sdf":{"L":"L-kit Abu (2-aminobutanoic acid)\n     RDKit          3D\n\n 16 15  0  0  0  0  0  0  0  0999 V2000\n  -10.2583   14.8577    7.0728 O   0  0  0  0  0  0  0  0  0  0  0  0\n  -10.1841   13.9062    7.8365 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -9.0574   13.6876    8.5425 O   0  0  0  0  0  0  0  0  0  0  0  0\n  -12.5369   13.2840    7.4305 N   0  0  0  0  0  0  0  0  0  0  0  0\n  -11.2936   12.8887    8.1329 C   0  0  1  0  0  0  0  0  0  0  0  0\n  -10.8556   11.4818    7.7084 C   0  0  0  0  0  0  0  0  0  0  0  0\n  -11.8702   10.4038    8.0664 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -8.4578   14.4122    8.2656 H   0  0  0  0  0  0  0  0  0  0  0  0\n  -12.3365   13.3281    6.4287 H   0  0  0  0  0  0  0  0  0  0  0  0\n  -11.4927   12.9226    9.2101 H   0  0  0  0  0  0  0  0  0  0  0  0\n  -10.6627   11.4539    6.6282 H   0  0  0  0  0  0  0  0  0  0  0  0\n  -12.7490   14.2520    7.6826 H   0  0  0  0  0  0  0  0  0  0  0  0\n  -12.0795   10.4048    9.1408 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -9.9037   11.2307    8.1926 H   0  0  0  0  0  0  0  0  0  0  0  0\n  -12.8134   10.5444    7.5298 H   0  0  0  0  0  0  0  0  0  0  0  0\n  -11.4792    9.4168    7.7989 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  2  0\n  2  3  1  0\n  2  5  1  0\n  3  8  1  0\n  4  5  1  0\n  4  9  1  0\n  4 12  1  0\n  5  6  1  0\n  5 10  1  1\n  6  7  1  0\n  6 11  1  0\n  6 14  1  0\n  7 13  1  0\n  7 15  1  0\n  7 16  1  0\nM  END\n>  <reading>\nK: single pixel nearer\n\n>  <CIP>\nC2 S\n\n>  <isomeric_SMILES>\nCC[C@H](N)C(=O)O\n\n>  <MMFF94_kcal_per_mol>\n20.7769\n\n>  <frame>\nÅ; x right, y up in the picture plane, z toward the viewer; picture centre at the origin\n\n$$$$\nL-kit Nva (norvaline)\n     RDKit          3D\n\n 19 18  0  0  0  0  0  0  0  0999 V2000\n    5.0213   11.1709    7.0330 O   0  0  0  0  0  0  0  0  0  0  0  0\n    5.1466   10.2575    7.8355 C   0  0  0  0  0  0  0  0  0  0  0  0\n    6.2669   10.1531    8.5770 O   0  0  0  0  0  0  0  0  0  0  0  0\n    2.8576    9.4456    7.4029 N   0  0  0  0  0  0  0  0  0  0  0  0\n    4.1102    9.1690    8.1444 C   0  0  1  0  0  0  0  0  0  0  0  0\n    4.6635    7.7851    7.7784 C   0  0  0  0  0  0  0  0  0  0  0  0\n    3.7213    6.6412    8.1645 C   0  0  0  0  0  0  0  0  0  0  0  0\n    4.3357    5.2860    7.8489 C   0  0  0  0  0  0  0  0  0  0  0  0\n    6.8169   10.9108    8.2864 H   0  0  0  0  0  0  0  0  0  0  0  0\n    2.5672   10.4023    7.6171 H   0  0  0  0  0  0  0  0  0  0  0  0\n    3.8843    9.2236    9.2154 H   0  0  0  0  0  0  0  0  0  0  0  0\n    5.6264    7.6337    8.2831 H   0  0  0  0  0  0  0  0  0  0  0  0\n    3.0775    9.4718    6.4047 H   0  0  0  0  0  0  0  0  0  0  0  0\n    3.4959    6.6920    9.2360 H   0  0  0  0  0  0  0  0  0  0  0  0\n    4.8773    7.7403    6.7020 H   0  0  0  0  0  0  0  0  0  0  0  0\n    4.5479    5.1913    6.7792 H   0  0  0  0  0  0  0  0  0  0  0  0\n    2.7708    6.7304    7.6267 H   0  0  0  0  0  0  0  0  0  0  0  0\n    3.6476    4.4830    8.1314 H   0  0  0  0  0  0  0  0  0  0  0  0\n    5.2707    5.1409    8.3995 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  2  0\n  2  3  1  0\n  2  5  1  0\n  3  9  1  0\n  4  5  1  0\n  4 10  1  0\n  4 13  1  0\n  5  6  1  0\n  5 11  1  1\n  6  7  1  0\n  6 12  1  0\n  6 15  1  0\n  7  8  1  0\n  7 14  1  0\n  7 17  1  0\n  8 16  1  0\n  8 18  1  0\n  8 19  1  0\nM  END\n>  <reading>\nK: single pixel nearer\n\n>  <CIP>\nC2 S\n\n>  <isomeric_SMILES>\nCCC[C@H](N)C(=O)O\n\n>  <MMFF94_kcal_per_mol>\n20.5924\n\n>  <frame>\nÅ; x right, y up in the picture plane, z toward the viewer; picture centre at the origin\n\n$$$$\nL-kit mAsp (3-methylaspartic acid)\n     RDKit          3D\n\n 19 18  0  0  0  0  0  0  0  0999 V2000\n   11.8236   -2.5214    6.7656 O   0  0  0  0  0  0  0  0  0  0  0  0\n   12.4222   -3.3199    7.4716 C   0  0  0  0  0  0  0  0  0  0  0  0\n   13.7652   -3.2933    7.5351 O   0  0  0  0  0  0  0  0  0  0  0  0\n   10.2996   -4.2342    8.3327 N   0  0  0  0  0  0  0  0  0  0  0  0\n   11.7817   -4.3952    8.3625 C   0  0  1  0  0  0  0  0  0  0  0  0\n   14.0606   -5.9206    9.4830 O   0  0  0  0  0  0  0  0  0  0  0  0\n   12.1799   -5.8197    7.9383 C   0  0  2  0  0  0  0  0  0  0  0  0\n   13.6137   -6.0737    8.3564 C   0  0  0  0  0  0  0  0  0  0  0  0\n   11.9039   -6.1293    6.4636 C   0  0  0  0  0  0  0  0  0  0  0  0\n   14.4187   -6.5171    7.3749 O   0  0  0  0  0  0  0  0  0  0  0  0\n   14.0225   -2.5531    6.9453 H   0  0  0  0  0  0  0  0  0  0  0  0\n   10.0010   -4.1905    7.3546 H   0  0  0  0  0  0  0  0  0  0  0  0\n   12.0965   -4.1898    9.3926 H   0  0  0  0  0  0  0  0  0  0  0  0\n   12.4982   -5.4976    5.7951 H   0  0  0  0  0  0  0  0  0  0  0  0\n   10.0786   -3.3018    8.6910 H   0  0  0  0  0  0  0  0  0  0  0  0\n   15.2891   -6.6212    7.8142 H   0  0  0  0  0  0  0  0  0  0  0  0\n   11.5906   -6.5400    8.5238 H   0  0  0  0  0  0  0  0  0  0  0  0\n   10.8472   -5.9901    6.2160 H   0  0  0  0  0  0  0  0  0  0  0  0\n   12.1557   -7.1713    6.2353 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  2  0\n  2  3  1  0\n  2  5  1  0\n  3 11  1  0\n  4  5  1  0\n  4 12  1  0\n  4 15  1  0\n  5  7  1  0\n  5 13  1  1\n  6  8  2  0\n  7  9  1  0\n  7  8  1  0\n  7 17  1  1\n  8 10  1  0\n  9 14  1  0\n  9 18  1  0\n  9 19  1  0\n 10 16  1  0\nM  END\n>  <reading>\nK: single pixel nearer\n\n>  <CIP>\nC2 S, C3 R\n\n>  <isomeric_SMILES>\nC[C@@H](C(=O)O)[C@H](N)C(=O)O\n\n>  <MMFF94_kcal_per_mol>\n-10.1487\n\n>  <frame>\nÅ; x right, y up in the picture plane, z toward the viewer; picture centre at the origin\n\n$$$$\nL-kit Dab (2,4-diaminobutanoic acid)\n     RDKit          3D\n\n 18 17  0  0  0  0  0  0  0  0999 V2000\n   -3.8693   -8.3896    6.8698 O   0  0  0  0  0  0  0  0  0  0  0  0\n   -4.0840   -9.1356    7.8132 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -3.1223   -9.3754    8.7257 O   0  0  0  0  0  0  0  0  0  0  0  0\n   -6.5216   -9.1209    7.4858 N   0  0  0  0  0  0  0  0  0  0  0  0\n   -5.4001   -9.8600    8.1192 C   0  0  1  0  0  0  0  0  0  0  0  0\n   -5.3867  -11.2955    7.5817 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -4.4289  -12.2053    8.3540 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -4.5130  -13.5726    7.8490 N   0  0  0  0  0  0  0  0  0  0  0  0\n   -2.3569   -8.8517    8.4060 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -6.4925   -8.1513    7.8057 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -5.5685   -9.8435    9.2016 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -5.1115  -11.2969    6.5182 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -6.3297   -9.0601    6.4818 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -3.3952  -11.8665    8.2422 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -6.4006  -11.7136    7.6490 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -4.6746  -12.1975    9.4214 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -3.9175  -14.1794    8.4117 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -5.4636  -13.9244    7.9611 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  2  0\n  2  3  1  0\n  2  5  1  0\n  3  9  1  0\n  4  5  1  0\n  4 10  1  0\n  4 13  1  0\n  5  6  1  0\n  5 11  1  1\n  6  7  1  0\n  6 12  1  0\n  6 15  1  0\n  7  8  1  0\n  7 14  1  0\n  7 16  1  0\n  8 17  1  0\n  8 18  1  0\nM  END\n>  <reading>\nK: single pixel nearer\n\n>  <CIP>\nC2 S\n\n>  <isomeric_SMILES>\nNCC[C@H](N)C(=O)O\n\n>  <MMFF94_kcal_per_mol>\n17.2428\n\n>  <frame>\nÅ; x right, y up in the picture plane, z toward the viewer; picture centre at the origin\n\n$$$$\nL-kit Nle (norleucine)\n     RDKit          3D\n\n 22 21  0  0  0  0  0  0  0  0999 V2000\n  -13.7608    0.3278    7.0675 O   0  0  0  0  0  0  0  0  0  0  0  0\n  -13.6178   -0.5984    7.8521 C   0  0  0  0  0  0  0  0  0  0  0  0\n  -12.4966   -0.6945    8.5933 O   0  0  0  0  0  0  0  0  0  0  0  0\n  -15.8894   -1.4480    7.4003 N   0  0  0  0  0  0  0  0  0  0  0  0\n  -14.6321   -1.7137    8.1379 C   0  0  1  0  0  0  0  0  0  0  0  0\n  -14.0502   -3.0785    7.7455 C   0  0  0  0  0  0  0  0  0  0  0  0\n  -14.9695   -4.2498    8.1085 C   0  0  0  0  0  0  0  0  0  0  0  0\n  -14.3200   -5.5907    7.7638 C   0  0  0  0  0  0  0  0  0  0  0  0\n  -15.2269   -6.7574    8.1216 C   0  0  0  0  0  0  0  0  0  0  0  0\n  -11.9617    0.0798    8.3185 H   0  0  0  0  0  0  0  0  0  0  0  0\n  -15.6690   -1.3976    6.4031 H   0  0  0  0  0  0  0  0  0  0  0  0\n  -14.8602   -1.6848    9.2095 H   0  0  0  0  0  0  0  0  0  0  0  0\n  -13.8352   -3.0978    6.6687 H   0  0  0  0  0  0  0  0  0  0  0  0\n  -16.1993   -0.5017    7.6328 H   0  0  0  0  0  0  0  0  0  0  0  0\n  -15.1967   -4.2178    9.1811 H   0  0  0  0  0  0  0  0  0  0  0  0\n  -13.0848   -3.2197    8.2483 H   0  0  0  0  0  0  0  0  0  0  0  0\n  -14.0908   -5.6287    6.6925 H   0  0  0  0  0  0  0  0  0  0  0  0\n  -15.9217   -4.1626    7.5723 H   0  0  0  0  0  0  0  0  0  0  0  0\n  -16.1730   -6.7013    7.5737 H   0  0  0  0  0  0  0  0  0  0  0  0\n  -13.3713   -5.6951    8.3028 H   0  0  0  0  0  0  0  0  0  0  0  0\n  -15.4501   -6.7665    9.1932 H   0  0  0  0  0  0  0  0  0  0  0  0\n  -14.7429   -7.7055    7.8673 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  2  0\n  2  3  1  0\n  2  5  1  0\n  3 10  1  0\n  4  5  1  0\n  4 11  1  0\n  4 14  1  0\n  5  6  1  0\n  5 12  1  1\n  6  7  1  0\n  6 13  1  0\n  6 16  1  0\n  7  8  1  0\n  7 15  1  0\n  7 18  1  0\n  8  9  1  0\n  8 17  1  0\n  8 20  1  0\n  9 19  1  0\n  9 21  1  0\n  9 22  1  0\nM  END\n>  <reading>\nK: single pixel nearer\n\n>  <CIP>\nC2 S\n\n>  <isomeric_SMILES>\nCCCC[C@H](N)C(=O)O\n\n>  <MMFF94_kcal_per_mol>\n20.3806\n\n>  <frame>\nÅ; x right, y up in the picture plane, z toward the viewer; picture centre at the origin\n\n$$$$\n","D":"D-kit Abu (2-aminobutanoic acid)\n     RDKit          3D\n\n 16 15  0  0  0  0  0  0  0  0999 V2000\n  -10.2583   14.8577   -7.0728 O   0  0  0  0  0  0  0  0  0  0  0  0\n  -10.1841   13.9062   -7.8365 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -9.0574   13.6876   -8.5425 O   0  0  0  0  0  0  0  0  0  0  0  0\n  -12.5369   13.2840   -7.4305 N   0  0  0  0  0  0  0  0  0  0  0  0\n  -11.2936   12.8887   -8.1329 C   0  0  2  0  0  0  0  0  0  0  0  0\n  -10.8556   11.4818   -7.7084 C   0  0  0  0  0  0  0  0  0  0  0  0\n  -11.8702   10.4038   -8.0664 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -8.4578   14.4122   -8.2656 H   0  0  0  0  0  0  0  0  0  0  0  0\n  -12.3365   13.3281   -6.4287 H   0  0  0  0  0  0  0  0  0  0  0  0\n  -11.4927   12.9226   -9.2101 H   0  0  0  0  0  0  0  0  0  0  0  0\n  -10.6627   11.4539   -6.6282 H   0  0  0  0  0  0  0  0  0  0  0  0\n  -12.7490   14.2520   -7.6826 H   0  0  0  0  0  0  0  0  0  0  0  0\n  -12.0795   10.4048   -9.1408 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -9.9037   11.2307   -8.1926 H   0  0  0  0  0  0  0  0  0  0  0  0\n  -12.8134   10.5444   -7.5298 H   0  0  0  0  0  0  0  0  0  0  0  0\n  -11.4792    9.4168   -7.7989 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  2  0\n  2  3  1  0\n  2  5  1  0\n  3  8  1  0\n  4  5  1  0\n  4  9  1  0\n  4 12  1  0\n  5  6  1  0\n  5 10  1  6\n  6  7  1  0\n  6 11  1  0\n  6 14  1  0\n  7 13  1  0\n  7 15  1  0\n  7 16  1  0\nM  END\n>  <reading>\nW: wide end nearer\n\n>  <CIP>\nC2 R\n\n>  <isomeric_SMILES>\nCC[C@@H](N)C(=O)O\n\n>  <MMFF94_kcal_per_mol>\n20.7769\n\n>  <frame>\nÅ; x right, y up in the picture plane, z toward the viewer; picture centre at the origin\n\n$$$$\nD-kit Nva (norvaline)\n     RDKit          3D\n\n 19 18  0  0  0  0  0  0  0  0999 V2000\n    5.0213   11.1709   -7.0330 O   0  0  0  0  0  0  0  0  0  0  0  0\n    5.1466   10.2575   -7.8355 C   0  0  0  0  0  0  0  0  0  0  0  0\n    6.2669   10.1531   -8.5770 O   0  0  0  0  0  0  0  0  0  0  0  0\n    2.8576    9.4456   -7.4029 N   0  0  0  0  0  0  0  0  0  0  0  0\n    4.1102    9.1690   -8.1444 C   0  0  2  0  0  0  0  0  0  0  0  0\n    4.6635    7.7851   -7.7784 C   0  0  0  0  0  0  0  0  0  0  0  0\n    3.7213    6.6412   -8.1645 C   0  0  0  0  0  0  0  0  0  0  0  0\n    4.3357    5.2860   -7.8489 C   0  0  0  0  0  0  0  0  0  0  0  0\n    6.8169   10.9108   -8.2864 H   0  0  0  0  0  0  0  0  0  0  0  0\n    2.5672   10.4023   -7.6171 H   0  0  0  0  0  0  0  0  0  0  0  0\n    3.8843    9.2236   -9.2154 H   0  0  0  0  0  0  0  0  0  0  0  0\n    5.6264    7.6337   -8.2831 H   0  0  0  0  0  0  0  0  0  0  0  0\n    3.0775    9.4718   -6.4047 H   0  0  0  0  0  0  0  0  0  0  0  0\n    3.4959    6.6920   -9.2360 H   0  0  0  0  0  0  0  0  0  0  0  0\n    4.8773    7.7403   -6.7020 H   0  0  0  0  0  0  0  0  0  0  0  0\n    4.5479    5.1913   -6.7792 H   0  0  0  0  0  0  0  0  0  0  0  0\n    2.7708    6.7304   -7.6267 H   0  0  0  0  0  0  0  0  0  0  0  0\n    3.6476    4.4830   -8.1314 H   0  0  0  0  0  0  0  0  0  0  0  0\n    5.2707    5.1409   -8.3994 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  2  0\n  2  3  1  0\n  2  5  1  0\n  3  9  1  0\n  4  5  1  0\n  4 10  1  0\n  4 13  1  0\n  5  6  1  0\n  5 11  1  6\n  6  7  1  0\n  6 12  1  0\n  6 15  1  0\n  7  8  1  0\n  7 14  1  0\n  7 17  1  0\n  8 16  1  0\n  8 18  1  0\n  8 19  1  0\nM  END\n>  <reading>\nW: wide end nearer\n\n>  <CIP>\nC2 R\n\n>  <isomeric_SMILES>\nCCC[C@@H](N)C(=O)O\n\n>  <MMFF94_kcal_per_mol>\n20.5924\n\n>  <frame>\nÅ; x right, y up in the picture plane, z toward the viewer; picture centre at the origin\n\n$$$$\nD-kit mAsp (3-methylaspartic acid)\n     RDKit          3D\n\n 19 18  0  0  0  0  0  0  0  0999 V2000\n   11.8236   -2.5214   -6.7656 O   0  0  0  0  0  0  0  0  0  0  0  0\n   12.4222   -3.3199   -7.4716 C   0  0  0  0  0  0  0  0  0  0  0  0\n   13.7652   -3.2933   -7.5351 O   0  0  0  0  0  0  0  0  0  0  0  0\n   10.2996   -4.2342   -8.3327 N   0  0  0  0  0  0  0  0  0  0  0  0\n   11.7817   -4.3952   -8.3625 C   0  0  2  0  0  0  0  0  0  0  0  0\n   14.0606   -5.9206   -9.4830 O   0  0  0  0  0  0  0  0  0  0  0  0\n   12.1799   -5.8197   -7.9383 C   0  0  1  0  0  0  0  0  0  0  0  0\n   13.6137   -6.0737   -8.3564 C   0  0  0  0  0  0  0  0  0  0  0  0\n   11.9039   -6.1293   -6.4636 C   0  0  0  0  0  0  0  0  0  0  0  0\n   14.4187   -6.5172   -7.3749 O   0  0  0  0  0  0  0  0  0  0  0  0\n   14.0225   -2.5531   -6.9453 H   0  0  0  0  0  0  0  0  0  0  0  0\n   10.0010   -4.1905   -7.3546 H   0  0  0  0  0  0  0  0  0  0  0  0\n   12.0965   -4.1898   -9.3926 H   0  0  0  0  0  0  0  0  0  0  0  0\n   12.4982   -5.4976   -5.7951 H   0  0  0  0  0  0  0  0  0  0  0  0\n   10.0786   -3.3018   -8.6910 H   0  0  0  0  0  0  0  0  0  0  0  0\n   15.2891   -6.6212   -7.8142 H   0  0  0  0  0  0  0  0  0  0  0  0\n   11.5906   -6.5400   -8.5238 H   0  0  0  0  0  0  0  0  0  0  0  0\n   10.8472   -5.9901   -6.2160 H   0  0  0  0  0  0  0  0  0  0  0  0\n   12.1557   -7.1713   -6.2353 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  2  0\n  2  3  1  0\n  2  5  1  0\n  3 11  1  0\n  4  5  1  0\n  4 12  1  0\n  4 15  1  0\n  5  7  1  0\n  5 13  1  6\n  6  8  2  0\n  7  9  1  0\n  7  8  1  0\n  7 17  1  6\n  8 10  1  0\n  9 14  1  0\n  9 18  1  0\n  9 19  1  0\n 10 16  1  0\nM  END\n>  <reading>\nW: wide end nearer\n\n>  <CIP>\nC2 R, C3 S\n\n>  <isomeric_SMILES>\nC[C@H](C(=O)O)[C@@H](N)C(=O)O\n\n>  <MMFF94_kcal_per_mol>\n-10.1487\n\n>  <frame>\nÅ; x right, y up in the picture plane, z toward the viewer; picture centre at the origin\n\n$$$$\nD-kit Dab (2,4-diaminobutanoic acid)\n     RDKit          3D\n\n 18 17  0  0  0  0  0  0  0  0999 V2000\n   -3.8693   -8.3896   -6.8698 O   0  0  0  0  0  0  0  0  0  0  0  0\n   -4.0840   -9.1356   -7.8132 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -3.1223   -9.3754   -8.7257 O   0  0  0  0  0  0  0  0  0  0  0  0\n   -6.5216   -9.1209   -7.4858 N   0  0  0  0  0  0  0  0  0  0  0  0\n   -5.4001   -9.8600   -8.1192 C   0  0  2  0  0  0  0  0  0  0  0  0\n   -5.3867  -11.2955   -7.5817 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -4.4289  -12.2053   -8.3540 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -4.5130  -13.5726   -7.8490 N   0  0  0  0  0  0  0  0  0  0  0  0\n   -2.3569   -8.8517   -8.4060 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -6.4925   -8.1513   -7.8057 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -5.5685   -9.8435   -9.2016 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -5.1115  -11.2969   -6.5182 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -6.3297   -9.0601   -6.4818 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -3.3952  -11.8665   -8.2422 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -6.4006  -11.7136   -7.6490 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -4.6746  -12.1975   -9.4214 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -3.9175  -14.1794   -8.4117 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -5.4636  -13.9244   -7.9611 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  2  0\n  2  3  1  0\n  2  5  1  0\n  3  9  1  0\n  4  5  1  0\n  4 10  1  0\n  4 13  1  0\n  5  6  1  0\n  5 11  1  6\n  6  7  1  0\n  6 12  1  0\n  6 15  1  0\n  7  8  1  0\n  7 14  1  0\n  7 16  1  0\n  8 17  1  0\n  8 18  1  0\nM  END\n>  <reading>\nW: wide end nearer\n\n>  <CIP>\nC2 R\n\n>  <isomeric_SMILES>\nNCC[C@@H](N)C(=O)O\n\n>  <MMFF94_kcal_per_mol>\n17.2428\n\n>  <frame>\nÅ; x right, y up in the picture plane, z toward the viewer; picture centre at the origin\n\n$$$$\nD-kit Nle (norleucine)\n     RDKit          3D\n\n 22 21  0  0  0  0  0  0  0  0999 V2000\n  -13.7608    0.3278   -7.0675 O   0  0  0  0  0  0  0  0  0  0  0  0\n  -13.6178   -0.5984   -7.8521 C   0  0  0  0  0  0  0  0  0  0  0  0\n  -12.4966   -0.6945   -8.5933 O   0  0  0  0  0  0  0  0  0  0  0  0\n  -15.8894   -1.4480   -7.4003 N   0  0  0  0  0  0  0  0  0  0  0  0\n  -14.6321   -1.7137   -8.1379 C   0  0  2  0  0  0  0  0  0  0  0  0\n  -14.0502   -3.0785   -7.7455 C   0  0  0  0  0  0  0  0  0  0  0  0\n  -14.9695   -4.2498   -8.1085 C   0  0  0  0  0  0  0  0  0  0  0  0\n  -14.3200   -5.5907   -7.7638 C   0  0  0  0  0  0  0  0  0  0  0  0\n  -15.2269   -6.7574   -8.1216 C   0  0  0  0  0  0  0  0  0  0  0  0\n  -11.9617    0.0798   -8.3185 H   0  0  0  0  0  0  0  0  0  0  0  0\n  -15.6690   -1.3976   -6.4031 H   0  0  0  0  0  0  0  0  0  0  0  0\n  -14.8602   -1.6848   -9.2095 H   0  0  0  0  0  0  0  0  0  0  0  0\n  -13.8352   -3.0978   -6.6687 H   0  0  0  0  0  0  0  0  0  0  0  0\n  -16.1993   -0.5017   -7.6328 H   0  0  0  0  0  0  0  0  0  0  0  0\n  -15.1967   -4.2178   -9.1811 H   0  0  0  0  0  0  0  0  0  0  0  0\n  -13.0848   -3.2197   -8.2483 H   0  0  0  0  0  0  0  0  0  0  0  0\n  -14.0908   -5.6287   -6.6925 H   0  0  0  0  0  0  0  0  0  0  0  0\n  -15.9217   -4.1626   -7.5723 H   0  0  0  0  0  0  0  0  0  0  0  0\n  -16.1730   -6.7013   -7.5737 H   0  0  0  0  0  0  0  0  0  0  0  0\n  -13.3713   -5.6951   -8.3028 H   0  0  0  0  0  0  0  0  0  0  0  0\n  -15.4501   -6.7665   -9.1932 H   0  0  0  0  0  0  0  0  0  0  0  0\n  -14.7429   -7.7055   -7.8673 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  2  0\n  2  3  1  0\n  2  5  1  0\n  3 10  1  0\n  4  5  1  0\n  4 11  1  0\n  4 14  1  0\n  5  6  1  0\n  5 12  1  6\n  6  7  1  0\n  6 13  1  0\n  6 16  1  0\n  7  8  1  0\n  7 15  1  0\n  7 18  1  0\n  8  9  1  0\n  8 17  1  0\n  8 20  1  0\n  9 19  1  0\n  9 21  1  0\n  9 22  1  0\nM  END\n>  <reading>\nW: wide end nearer\n\n>  <CIP>\nC2 R\n\n>  <isomeric_SMILES>\nCCCC[C@@H](N)C(=O)O\n\n>  <MMFF94_kcal_per_mol>\n20.3806\n\n>  <frame>\nÅ; x right, y up in the picture plane, z toward the viewer; picture centre at the origin\n\n$$$$\n"}}</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+window.addEventListener('error', e => { $('err').textContent += (e.message || e) + '\n'; });
+const DATA = JSON.parse($('data').textContent);
+const MOLS = DATA.molecules, BY = {};
+MOLS.forEach(m => { BY[m.name] = m; });
+const NPX = 256, SC = DATA.scale, ZOFF = DATA.zoff, LIFT = DATA.lift;
+const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ===== signature (embedded in every export) ===== */
+const SIG = {
+  author: 'Etienne Lacoche', role: 'Researcher', email: 'etienne.lacoche@pm.me',
+  site: 'https://electr0sm0g.github.io',
+  source: 'A Sign in Space (SETI Institute / ESA, 2023) — generation-6625 decode',
+  credit: 'Message: D. de Paulis, G. Miceli, R. Smits (asignin.space)'
+};
+
+/* ================= small vector maths ================= */
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const norm = a => Math.sqrt(dot(a, a));
+const mirrorZ = X => X.map(p => [p[0], p[1], -p[2]]);
+const mean = X => { const c = [0, 0, 0]; X.forEach(p => { c[0] += p[0]; c[1] += p[1]; c[2] += p[2]; }); return c.map(v => v / X.length); };
+const rmsOf = (A, B) => Math.sqrt(A.reduce((s, p, i) => s + dot(sub(p, B[i]), sub(p, B[i])), 0) / A.length);
+function signedVolume(X, a, ranked) {           // substituents in CIP order; < 0 means R (x right, y up, z to the viewer)
+  const v = ranked.map(r => sub(X[r], X[a]));
+  return dot(sub(v[0], v[3]), cross(sub(v[1], v[3]), sub(v[2], v[3])));
+}
+function dihedral(p0, p1, p2, p3) {
+  const b0 = sub(p0, p1), b1 = sub(p2, p1), b2 = sub(p3, p2), n1 = norm(b1);
+  const u = b1.map(v => v / n1);
+  const v = sub(b0, u.map(x => x * dot(b0, u))), w = sub(b2, u.map(x => x * dot(b2, u)));
+  return Math.atan2(dot(cross(u, v), w), dot(v, w)) * 180 / Math.PI;
+}
+function jacobi4(M) {                            // eigen-decomposition of a symmetric 4x4 matrix
+  const a = M.map(r => r.slice()), v = [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]];
+  for (let sweep = 0; sweep < 80; sweep++) {
+    let off = 0;
+    for (let p = 0; p < 4; p++) for (let q = p + 1; q < 4; q++) off += a[p][q] * a[p][q];
+    if (off < 1e-24) break;
+    for (let p = 0; p < 3; p++) for (let q = p + 1; q < 4; q++) {
+      if (Math.abs(a[p][q]) < 1e-300) continue;
+      const th = (a[q][q] - a[p][p]) / (2 * a[p][q]);
+      const t = (th >= 0 ? 1 : -1) / (Math.abs(th) + Math.sqrt(th * th + 1)), c = 1 / Math.sqrt(t * t + 1), s = t * c;
+      for (let k = 0; k < 4; k++) { const x = a[k][p], y = a[k][q]; a[k][p] = c * x - s * y; a[k][q] = s * x + c * y; }
+      for (let k = 0; k < 4; k++) { const x = a[p][k], y = a[q][k]; a[p][k] = c * x - s * y; a[q][k] = s * x + c * y; }
+      for (let k = 0; k < 4; k++) { const x = v[k][p], y = v[k][q]; v[k][p] = c * x - s * y; v[k][q] = s * x + c * y; }
+    }
+  }
+  return {values: [0, 1, 2, 3].map(i => a[i][i]), vectors: v};
+}
+function bestRotation(P, Q) {                    // Horn (1987): the proper rotation that best maps P onto Q
+  const cp = mean(P), cq = mean(Q);
+  let Sxx = 0, Sxy = 0, Sxz = 0, Syx = 0, Syy = 0, Syz = 0, Szx = 0, Szy = 0, Szz = 0;
+  P.forEach((p0, i) => {
+    const p = sub(p0, cp), q = sub(Q[i], cq);
+    Sxx += p[0] * q[0]; Sxy += p[0] * q[1]; Sxz += p[0] * q[2];
+    Syx += p[1] * q[0]; Syy += p[1] * q[1]; Syz += p[1] * q[2];
+    Szx += p[2] * q[0]; Szy += p[2] * q[1]; Szz += p[2] * q[2];
+  });
+  const N = [[Sxx + Syy + Szz, Syz - Szy, Szx - Sxz, Sxy - Syx],
+             [Syz - Szy, Sxx - Syy - Szz, Sxy + Syx, Szx + Sxz],
+             [Szx - Sxz, Sxy + Syx, -Sxx + Syy - Szz, Syz + Szy],
+             [Sxy - Syx, Szx + Sxz, Syz + Szy, -Sxx - Syy + Szz]];
+  const {values, vectors} = jacobi4(N);
+  const k = values.indexOf(Math.max(...values));
+  let [w, x, y, z] = [0, 1, 2, 3].map(i => vectors[i][k]);
+  const n = Math.hypot(w, x, y, z); w /= n; x /= n; y /= n; z /= n;
+  const R = [[w * w + x * x - y * y - z * z, 2 * (x * y - w * z), 2 * (x * z + w * y)],
+             [2 * (x * y + w * z), w * w - x * x + y * y - z * z, 2 * (y * z - w * x)],
+             [2 * (x * z - w * y), 2 * (y * z + w * x), w * w - x * x - y * y + z * z]];
+  const apply = p => { const d = sub(p, cp); return add([dot(R[0], d), dot(R[1], d), dot(R[2], d)], cq); };
+  const moved = P.map(apply);
+  return {R, quat: [x, y, z, w], cp, cq, moved, apply, rms: rmsOf(moved, Q)};
+}
+
+/* ================= the picture's analysis (from the 8212 bytes) ================= */
+let R = null;                                    // asis-stereo.js result
+const PID = {};                                  // molecule name -> Map(picture id -> model atom index)
+MOLS.forEach(m => { PID[m.name] = new Map(m.atoms.map((a, k) => [a.pid, k])); });
+const CENTRE_NAME = c => c.mol === 'mAsp' ? (c.role === 'C2' ? '2' : '3') : '';
+function configName(name, pol) {                 // "(S)-Abu", "(2S,3R)-mAsp" from the bytes' own reading
+  const cs = R.centres.filter(c => c.mol === name).sort((a, b) => a.role.localeCompare(b.role));
+  return '(' + cs.map(c => CENTRE_NAME(c) + c['label' + pol]).join(',') + ')-' + name;
+}
+function targets(m, pol) {                       // the drawing in Å, marked substituents lifted by the reading
+  const Q = m.atoms.map(a => [(R.pos[a.pid][0] - NPX / 2) * SC, (NPX / 2 - R.pos[a.pid][1]) * SC, 0]);
+  R.centres.filter(c => c.mol === m.name).forEach(c => c.glyphs.forEach(g => {
+    const front = pol === 'K' ? !g.apexAtCentre : g.apexAtCentre;
+    Q[PID[m.name].get(g.substituent)][2] = Q[PID[m.name].get(c.atom)][2] + (front ? LIFT : -LIFT);
+  }));
+  return Q;
+}
+function fitIndex(m) {                           // heavy atoms and the hydrogens that carry a bent mark
+  const marked = new Set();
+  R.centres.filter(c => c.mol === m.name).forEach(c => c.glyphs.forEach(g => marked.add(g.substituent)));
+  return m.atoms.map((a, k) => k).filter(k => m.atoms[k].el !== 'H' || marked.has(m.atoms[k].pid));
+}
+const pick = (X, idx) => idx.map(k => X[k]);
+
+/* ================= checks ================= */
+const CHECKS = [];
+function check(name, ok, value) { CHECKS.push({name, ok: !!ok, value: value === undefined ? '' : String(value)}); return !!ok; }
+const fx = (v, d) => v.toFixed(d === undefined ? 3 : d);
+const STAT = {};                                 // per-molecule numbers shown in the steps
+function runChecks() {
+  check('binaire.bin decodes and every statement of the stereo engine holds', R.ok,
+    R.checks.filter(c => c.ok).length + ' / ' + R.checks.length + ' statements (asis-stereo.js)');
+  const K = DATA.chain.map(n => configName(n, 'K')).join(' · '), W = DATA.chain.map(n => configName(n, 'W')).join(' · ');
+  check('reading K, single pixel nearer: the L kit', K === '(S)-Abu · (S)-Nva · (2S,3R)-mAsp · (S)-Dab · (S)-Nle', K);
+  check('reading W, wide end nearer: the D kit', W === '(R)-Abu · (R)-Nva · (2R,3S)-mAsp · (R)-Dab · (R)-Nle', W);
+  let nAtoms = 0, okAtoms = 0;
+  MOLS.forEach(m => {
+    const mol = R.molecules.find(x => x.name === m.name), members = new Set(mol.atoms);
+    nAtoms += m.atoms.length;
+    okAtoms += m.atoms.filter(a => members.has(a.pid) && ({1: 'H', 6: 'C', 7: 'N', 8: 'O'})[R.Zall[a.pid]] === a.el).length;
+    if (mol.atoms.length !== m.atoms.length) okAtoms = -1e9;
+  });
+  check('each model atom is one drawn atom or hydrogen dot of its molecule, and none is missing', okAtoms === nAtoms && nAtoms === 94,
+    okAtoms + ' of ' + nAtoms + ' atoms (42 drawn atoms, 52 hydrogen dots)');
+  const vols = [];
+  let handOK = true;
+  R.centres.forEach(c => {
+    const m = BY[c.mol], map = PID[c.mol], a = map.get(c.atom), rk = c.ranked.map(p => map.get(p));
+    const vL = signedVolume(m.L, a, rk), vD = signedVolume(m.D, a, rk);
+    const lL = vL < 0 ? 'R' : 'S', lD = vD < 0 ? 'R' : 'S';
+    handOK = handOK && lL === c.labelK && lD === c.labelW;
+    vols.push(c.mol + (c.mol === 'mAsp' ? ' C' + CENTRE_NAME(c) : ' Cα') + ' ' + lL + '/' + lD);
+    (STAT[c.mol] = STAT[c.mol] || {vol: []}).vol.push({role: c.role, L: vL, D: vD, lL, lD});
+  });
+  check('the 3D models have the handedness of their reading at all six centers (signed volumes, CIP order from the engine)', handOK, vols.join(', '));
+  let fitOK = true;
+  const fits = MOLS.map(m => {
+    const idx = fitIndex(m), QK = pick(targets(m, 'K'), idx), QW = pick(targets(m, 'W'), idx);
+    const LK = bestRotation(pick(m.L, idx), QK).rms, LW = bestRotation(pick(m.L, idx), QW).rms;
+    const DW = bestRotation(pick(m.D, idx), QW).rms, DK = bestRotation(pick(m.D, idx), QK).rms;
+    const asPlaced = rmsOf(pick(m.L, idx), QK);
+    fitOK = fitOK && LK < LW && DW < DK && Math.abs(asPlaced - LK) < 2e-3 && Math.abs(LK - m.fit.L_K) < 2e-3;
+    STAT[m.name].fit = {LK, LW, DW, DK};
+    return m.name + ' ' + fx(LK, 2) + ' vs ' + fx(LW, 2);
+  });
+  check('each model lies closer to its own reading of the drawing (L to K, D to W; rms in Å, best rotation)', fitOK, fits.join(' · '));
+  let mir = 0, inplane = 0, dist = 0;
+  MOLS.forEach(m => {
+    const Lr = mirrorZ(m.L);
+    mir = Math.max(mir, rmsOf(m.D, Lr));
+    m.L.forEach((p, i) => { inplane = Math.max(inplane, Math.hypot(p[0] - m.D[i][0], p[1] - m.D[i][1])); });
+    let dmax = 0;
+    for (let i = 0; i < m.L.length; i++) for (let j = i + 1; j < m.L.length; j++)
+      dmax = Math.max(dmax, Math.abs(norm(sub(m.L[i], m.L[j])) - norm(sub(m.D[i], m.D[j]))));
+    STAT[m.name].dist = dmax; STAT[m.name].pairs = m.L.length * (m.L.length - 1) / 2;
+    dist = Math.max(dist, dmax);
+  });
+  check('the D models, from their own conformer search, are the L models reflected through the picture', mir < 1e-3,
+    'largest rms ' + fx(mir, 4) + ' Å over the five molecules');
+  check('face-on, the two kits cast the same picture', inplane < 1e-3, 'largest in-plane offset ' + fx(inplane, 4) + ' Å');
+  let supOK = true;
+  const sup = MOLS.map(m => {
+    const rot = bestRotation(m.D, m.L).rms, ref = bestRotation(mirrorZ(m.D), m.L).rms;
+    supOK = supOK && rot > 1.0 && ref < 1e-3;
+    STAT[m.name].rot = rot; STAT[m.name].ref = ref;
+    return m.name + ' ' + fx(rot, 2);
+  });
+  check('no rotation superposes a D molecule on its L twin; allowing a reflection does', supOK,
+    'best rotation leaves ' + sup.join(' · ') + ' Å; with a reflection 0.000 Å');
+  check('every interatomic distance is the same in both kits', dist < 1e-3, 'largest difference ' + fx(dist, 4) + ' Å');
+  MOLS.forEach(m => {
+    const t = m.torsion.atoms;
+    STAT[m.name].torsion = {L: dihedral(...t.map(i => m.L[i])), D: dihedral(...t.map(i => m.D[i]))};
+  });
+  const ok = CHECKS.every(c => c.ok);
+  window.MIRROR = {ok, checks: CHECKS};
+  $('checkList').innerHTML = CHECKS.map(c => `<li class="${c.ok ? 'ok' : 'bad'}">${c.ok ? '' : '✗ '}${c.name}<span class="v">${c.value}</span></li>`).join('');
+  const b = $('checksBtn');
+  b.textContent = (ok ? '✓ ' : '✗ ') + CHECKS.filter(c => c.ok).length + '/' + CHECKS.length;
+  b.classList.add(ok ? 'ok' : 'bad');
+  const e = DATA.molecules.map(m => `${m.name} ${m.energy.L.toFixed(3)}`).join(', ');
+  $('offline').innerHTML = `
+    <p><b>3D models</b>: RDKit ${DATA.method.rdkit}, MMFF94. ${DATA.method.search}. ${DATA.method.model}.
+       Energies of the models shown (kcal/mol, the same for L and D): ${e}.</p>
+    <p><b>Optical rotation</b>: ${DATA.rotation.level}. Source: <code>${DATA.rotation.source}</code>.</p>
+    <p>Rebuild: <code>work/mirror_pair/build_mirror_pair.py</code> (all its checks print <code>ok</code>), then <code>make_page.py</code>.</p>`;
+  return ok;
+}
+
+/* ================= scene ================= */
+let scene, camera, renderer, POST = null, STARS = null, webgl = true;
+const world = new THREE.Group();
+const CPK = {C: 0x4a4f5c, N: 0x4f74ff, O: 0xff4d4d, H: 0xe6ecf7};
+const RAD = {C: 0.36, N: 0.34, O: 0.33, H: 0.21};
+const KITCOL = {L: 0x52b6e8, D: 0xff5db0};
+const SPH = new THREE.SphereGeometry(1, 22, 16);
+const MAT = {};
+Object.keys(CPK).forEach(el => { MAT[el] = new THREE.MeshStandardMaterial({color: CPK[el], roughness: 0.5, metalness: 0.04, emissive: CPK[el], emissiveIntensity: 0.05}); });
+const BMAT = {};
+Object.keys(CPK).forEach(el => { BMAT[el] = new THREE.MeshStandardMaterial({color: CPK[el], roughness: 0.55, metalness: 0.03}); });
+
+function buildScene() {
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.1, 4000);
+  try {
+    renderer = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
+  } catch (e) {
+    webgl = false; $('err').textContent += 'WebGL is not available here: the checks still run, the 3D scene does not.\n'; return;
+  }
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.setClearColor(0x060913, 1);
+  $('scene').appendChild(renderer.domElement);
+  ASISSota.enhance(renderer);
+  ASISSota.environment(renderer, scene);
+  ASISSota.nebula(scene, {radius: 1500, top: 0x040810, bottom: 0x03040a, glow: 0x0a1220});
+  STARS = ASISSota.starfield(scene, {count: 900, innerRadius: 420, radius: 900, sizeScale: 1.6});
+  scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+  const key = new THREE.DirectionalLight(0xffffff, 0.85); key.position.set(30, 50, 60); scene.add(key);
+  const back = new THREE.DirectionalLight(0xffffff, 0.55); back.position.set(-30, 40, -60); scene.add(back);
+  const rim = new THREE.DirectionalLight(0x8ab6ff, 0.35); rim.position.set(-50, -20, 20); scene.add(rim);
+  scene.add(world);
+  POST = ASISSota.composer(renderer, scene, camera, {
+    bloom: {strength: 0.14, radius: 0.4, threshold: 0.9},
+    grade: {uVignette: 0.38, uGrain: 0.016, uChroma: 0.0006, uSaturation: 1.0}
+  });
+}
+
+/* the decoded picture: a sheet in the plane z = 0, x right and y up, seen from +z */
+let picMat = null, glassMat = null;
+function buildPicture() {
+  const T = 8, c = document.createElement('canvas'); c.width = c.height = NPX * T;
+  const g = c.getContext('2d');
+  const role = new Map();                       // bent marks: apex pixel and base pixels
+  R.marks.forEach(m => { if (m.bent) m.pixels.forEach(p => role.set(p[1] * NPX + p[0], (p === m.apex || (p[0] === m.apex[0] && p[1] === m.apex[1])) ? 'apex' : 'base')); });
+  for (let y = 0; y < NPX; y++) for (let x = 0; x < NPX; x++) {
+    if (!R.img[y * NPX + x]) continue;
+    const r = role.get(y * NPX + x);
+    g.fillStyle = r === 'apex' ? '#fff1cf' : r === 'base' ? '#ff5db0' : '#ffc857';
+    g.fillRect(x * T, y * T, T, T);
+  }
+  g.strokeStyle = 'rgba(82,182,232,.55)'; g.lineWidth = 6; g.strokeRect(3, 3, c.width - 6, c.height - 6);
+  g.fillStyle = 'rgba(143,161,199,.6)'; g.font = '500 30px "IBM Plex Mono", monospace';
+  g.fillText('columns →', 28, 50);
+  g.save(); g.translate(44, 100); g.rotate(Math.PI / 2); g.fillText('rows →', 0, 0); g.restore();
+  g.fillText('front', c.width - 120, c.height - 28);
+  const tex = new THREE.CanvasTexture(c);
+  tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const size = NPX * SC;
+  picMat = new THREE.MeshBasicMaterial({map: tex, transparent: true, side: THREE.DoubleSide, depthWrite: false, opacity: 0.85});
+  glassMat = new THREE.MeshBasicMaterial({color: 0x10203f, transparent: true, side: THREE.DoubleSide, depthWrite: false, opacity: 0.30});
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(size, size), glassMat);
+  const pic = new THREE.Mesh(new THREE.PlaneGeometry(size, size), picMat);
+  glass.renderOrder = 1; pic.renderOrder = 2;
+  world.add(glass); world.add(pic);
+}
+
+function cyl(p, q, r, mat) {
+  const a = new THREE.Vector3(...p), b = new THREE.Vector3(...q), dir = new THREE.Vector3().subVectors(b, a), len = dir.length();
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 12, 1), mat);
+  mesh.position.copy(a).addScaledVector(dir, 0.5);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+  return mesh;
+}
+const KIT = {L: [], D: []};                      // per molecule: {group, atoms[], hParts[], rings[]}
+function buildMolecule(m, kit) {
+  const X = m[kit], g = new THREE.Group(), atoms = [], hParts = [];
+  m.atoms.forEach((a, i) => {
+    const s = new THREE.Mesh(SPH, MAT[a.el]); s.scale.setScalar(RAD[a.el]); s.position.set(...X[i]);
+    g.add(s); atoms.push(s); if (a.el === 'H') hParts.push(s);
+  });
+  m.bonds.forEach(([i, j, o]) => {
+    const ei = m.atoms[i].el, ej = m.atoms[j].el, mid = X[i].map((v, k) => (v + X[j][k]) / 2), isH = ei === 'H' || ej === 'H';
+    if (o === 2) {
+      const d = sub(X[j], X[i]), up = Math.abs(d[2]) < 0.9 * norm(d) ? [0, 0, 1] : [1, 0, 0];
+      let off = cross(d, up); const n = norm(off); off = off.map(v => v / n * 0.12);
+      [1, -1].forEach(sg => {
+        const o2 = off.map(v => v * sg);
+        g.add(cyl(add(X[i], o2), add(mid, o2), 0.06, BMAT[ei])); g.add(cyl(add(mid, o2), add(X[j], o2), 0.06, BMAT[ej]));
+      });
+    } else {
+      const r = isH ? 0.07 : 0.09, c1 = cyl(X[i], mid, r, BMAT[ei]), c2 = cyl(mid, X[j], r, BMAT[ej]);
+      g.add(c1); g.add(c2); if (isH) hParts.push(c1, c2);
+    }
+  });
+  const rings = m.centres.map(c => {
+    const t = new THREE.Mesh(new THREE.TorusGeometry(0.66, 0.05, 10, 32),
+      new THREE.MeshStandardMaterial({color: KITCOL[kit], emissive: KITCOL[kit], emissiveIntensity: 0.55, roughness: 0.4}));
+    t.position.set(...X[c.atom]); g.add(t); return t;
+  });
+  world.add(g);
+  return {group: g, atoms, hParts, rings};
+}
+
+/* mirror lines: each atom joined to its image, cut in half by the picture */
+let lineObj = null;
+function buildLines() {
+  const n = MOLS.reduce((s, m) => s + m.atoms.filter(a => a.el !== 'H').length, 0);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 6), 3));
+  lineObj = new THREE.LineSegments(geo, new THREE.LineDashedMaterial({color: 0xbcd0f5, dashSize: 0.35, gapSize: 0.25, transparent: true, opacity: 0.55}));
+  lineObj.visible = false; world.add(lineObj);
+}
+function updateLines() {
+  if (!lineObj || !lineObj.visible) return;
+  const arr = lineObj.geometry.attributes.position.array; let k = 0;
+  MOLS.forEach((m, mi) => m.atoms.forEach((a, i) => {
+    if (a.el === 'H') return;
+    if (!KIT.L[mi].group.visible) { for (let r = 0; r < 6; r++) arr[k++] = 0; return; }
+    const pL = KIT.L[mi].atoms[i].getWorldPosition(_v1), pD = KIT.D[mi].atoms[i].getWorldPosition(_v2);
+    arr[k++] = pL.x; arr[k++] = pL.y; arr[k++] = pL.z; arr[k++] = pD.x; arr[k++] = pD.y; arr[k++] = pD.z;
+  }));
+  lineObj.geometry.attributes.position.needsUpdate = true;
+  lineObj.computeLineDistances();
+  lineObj.geometry.computeBoundingSphere();
+}
+const _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3();
+
+/* ================= labels ================= */
+const LABELS = [];
+function addLabel(html, cls, anchorFn, kind, group) {
+  const el = document.createElement('div'); el.className = 'lbl3d ' + cls; el.innerHTML = html;
+  document.body.appendChild(el); LABELS.push({el, anchorFn, kind, group}); return el;
+}
+function buildLabels() {
+  MOLS.forEach((m, mi) => {
+    const top = Math.max(...m.L.map(p => p[1])), bot = Math.min(...m.L.map(p => p[1])), cx = mean(m.L.filter((p, i) => m.atoms[i].el !== 'H'))[0];
+    addLabel(`<span class="k">L</span> · ${configName(m.name, 'K')}`, 'l', () => KIT.L[mi].group.localToWorld(_v1.set(cx, top + 1.3, mean(m.L)[2])), 'mol', KIT.L[mi].group);
+    addLabel(`<span class="k">D</span> · ${configName(m.name, 'W')}`, 'd', () => KIT.D[mi].group.localToWorld(_v1.set(cx, bot - 1.3, mean(m.D)[2])), 'mol', KIT.D[mi].group);
+    m.centres.forEach((c, ci) => {
+      const rc = R.centres.find(x => x.mol === m.name && x.role === c.role);
+      addLabel(`<span class="k">${CENTRE_NAME(rc)}${rc.labelK}</span>`, 'l c', () => KIT.L[mi].group.localToWorld(_v1.set(m.L[c.atom][0] + 0.85, m.L[c.atom][1] + 0.85, m.L[c.atom][2])), 'centre', KIT.L[mi].group);
+      addLabel(`<span class="k">${CENTRE_NAME(rc)}${rc.labelW}</span>`, 'd c', () => KIT.D[mi].group.localToWorld(_v1.set(m.D[c.atom][0] + 0.85, m.D[c.atom][1] + 0.85, m.D[c.atom][2])), 'centre', KIT.D[mi].group);
+    });
+  });
+}
+let labelMode = 'none';
+function projectLabels() {
+  const on = $('cLabels').checked, W = innerWidth, H = innerHeight;
+  LABELS.forEach(L => {
+    const reflected = SUP.active && SUP.mode === 'reflect' && SUP.s > 0.5 && L.group === KIT.D[SUP.mi].group;
+    const show = on && L.group.visible && !reflected && (labelMode === 'all' || labelMode === L.kind || (labelMode === 'focus' && L.kind === 'centre'));
+    if (!show) { L.el.style.display = 'none'; return; }
+    const p = L.anchorFn().project(camera);
+    if (p.z > 1 || p.z < -1 || Math.abs(p.x) > 1.05 || Math.abs(p.y) > 1.05) { L.el.style.display = 'none'; return; }
+    L.el.style.display = 'block';
+    L.el.style.left = ((p.x + 1) / 2 * W) + 'px'; L.el.style.top = ((1 - p.y) / 2 * H) + 'px';
+  });
+}
+
+/* ================= camera ================= */
+let theta = 0, phi = Math.PI / 2, radius = 110, camAnim = null;
+const target = new THREE.Vector3(0, 0, 0);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+function fitRadius() {                           // the whole picture in the free part of the screen, whatever the aspect
+  const half = NPX * SC / 2 + 3, t = Math.tan(15 * Math.PI / 180), W = innerWidth, H = innerHeight;
+  const fx = (W / 2 - viewShift[0]) / (W / 2), fy = (H / 2 - viewShift[1]) / (H / 2);
+  return Math.max(half / (t * fy), half / (t * (W / H) * fx)) * 1.04;
+}
+let viewShift = [0, 0];
+function applyViewOffset() {                     // keep the scene's centre in the part of the screen the step panel leaves free
+  const W = innerWidth, H = innerHeight;
+  viewShift = W > 760 ? [Math.min(200, W * 0.16), 0] : [0, Math.min(H * 0.21, 190)];
+  camera.setViewOffset(W, H, -viewShift[0], viewShift[1], W, H);
+  camera.updateProjectionMatrix();
+}
+function updateCam() {
+  camera.position.set(target.x + radius * Math.sin(phi) * Math.sin(theta), target.y + radius * Math.cos(phi),
+    target.z + radius * Math.sin(phi) * Math.cos(theta));
+  camera.up.set(0, 1, 0); camera.lookAt(target);
+}
+function camTo(t, th, ph, r) {
+  // shortest way round in theta
+  let d = th - theta; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+  camAnim = {from: target.clone(), to: new THREE.Vector3(...t), th0: theta, th1: theta + d, ph0: phi, ph1: ph, r0: radius, r1: r, t: reduced ? 1 : 0};
+}
+const VIEWS = {
+  front: () => [[0, 0, 0], 0, Math.PI / 2, fitRadius()],
+  side: () => [[0, 0, 0], 1.3, 1.36, fitRadius() * 0.92],
+  back: () => [[0, 0, 0], Math.PI - 0.32, 1.45, fitRadius() * 1.02],
+};
+function pairRadius(halfW, halfH) {             // camera distance that frames a region of the given half-sizes (Å)
+  const t = Math.tan(15 * Math.PI / 180), W = innerWidth, H = innerHeight;
+  const fx = (W / 2 - viewShift[0]) / (W / 2), fy = (H / 2 - viewShift[1]) / (H / 2);
+  return Math.max(halfH / (t * fy), halfW / (t * (W / H) * fx));
+}
+function molCentre(name) { const m = BY[name]; const c = mean(m.L.filter((p, i) => m.atoms[i].el !== 'H')); return [c[0], c[1], 0]; }
+function focusOn(name, th, ph) {
+  focusName = name;
+  [...$('focusRow').children].forEach(b => b.classList.toggle('active', (b.dataset.name || null) === name));
+  if (!name) { camTo(...VIEWS.side()); return; }
+  camTo(molCentre(name), th === undefined ? 1.05 : th, ph === undefined ? 1.2 : ph, pairRadius(13, 8));
+}
+function bindOrbit(el) {
+  const pts = new Map(); let pinch0 = null;
+  el.addEventListener('pointerdown', e => { pts.set(e.pointerId, [e.clientX, e.clientY]); el.setPointerCapture(e.pointerId); camAnim = null; });
+  const up = e => { pts.delete(e.pointerId); pinch0 = null; };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  el.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    const last = pts.get(e.pointerId);
+    if (pts.size === 1) {
+      theta -= (e.clientX - last[0]) * 0.006; phi = clamp(phi - (e.clientY - last[1]) * 0.006, 0.08, Math.PI - 0.08); updateCam();
+    } else if (pts.size === 2) {
+      const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      pts.set(e.pointerId, [e.clientX, e.clientY]);
+      const [a2, b2] = [...pts.values()], d2 = Math.hypot(a2[0] - b2[0], a2[1] - b2[1]);
+      if (d > 0) { radius = clamp(radius * d / d2, 8, 400); updateCam(); }
+      return;
+    }
+    pts.set(e.pointerId, [e.clientX, e.clientY]);
+  });
+  el.addEventListener('wheel', e => { e.preventDefault(); camAnim = null; radius = clamp(radius * Math.pow(1.0016, e.deltaY), 8, 400); updateCam(); }, {passive: false});
+}
+
+/* ================= state ================= */
+let sep = 0, sepTarget = 0, focusName = null, spin = false;
+function setSep(v) { sepTarget = v; $('sepSlider').value = Math.round(v * 100); $('sepVal').textContent = (v * ZOFF).toFixed(1) + ' Å'; if (reduced) sep = v; }
+function applySep() {
+  MOLS.forEach((m, mi) => {
+    KIT.L[mi].group.position.set(0, 0, sep * ZOFF);
+    if (!SUP.active || SUP.mi !== mi) KIT.D[mi].group.position.set(0, 0, -sep * ZOFF);
+  });
+}
+let isolate = false, hideL = false;
+function applyIsolation() {
+  MOLS.forEach((m, mi) => { const on = !isolate || m.name === focusName; KIT.L[mi].group.visible = on && !hideL; KIT.D[mi].group.visible = on; });
+}
+function applyH() {
+  const on = $('cH').checked;
+  ['L', 'D'].forEach(k => KIT[k].forEach(o => o.hParts.forEach(p => { p.visible = on; })));
+}
+function setLines(on) { $('cLines').checked = on; if (lineObj) { lineObj.visible = on; updateLines(); } }
+
+/* superposition (step 3): the D twin of one molecule, moved as a rigid body, then reflected */
+const SUP = {active: false, mi: -1, mode: 'mirror', s: 0, s1: 0, fit: null, halos: []};
+function supReset(mi) {
+  if (SUP.mi >= 0) {
+    const g = KIT.D[SUP.mi].group; g.quaternion.identity(); g.scale.set(1, 1, 1); g.position.set(0, 0, -sep * ZOFF);
+    SUP.halos.forEach(h => h.parent && h.parent.remove(h)); SUP.halos = [];
+  }
+  SUP.active = mi !== undefined && mi >= 0; SUP.mi = SUP.active ? mi : -1; SUP.mode = 'mirror'; SUP.s = SUP.s1 = 0; SUP.fit = null;
+}
+function worldOf(kit, mi) { const g = KIT[kit][mi].group; g.updateMatrixWorld(true); return KIT[kit][mi].atoms.map(a => { a.getWorldPosition(_v1); return [_v1.x, _v1.y, _v1.z]; }); }
+function supStart(mi) {                         // the D twin at rest, at the current distance from the picture
+  supReset(mi); sep = sepTarget = 1; applySep();
+  const g = KIT.D[mi].group; g.quaternion.identity(); g.scale.set(1, 1, 1); g.position.set(0, 0, -sep * ZOFF);
+  KIT.L[mi].group.position.set(0, 0, sep * ZOFF);
+}
+function neighbours(m, a) { return m.bonds.filter(b => b[0] === a || b[1] === a).map(b => (b[0] === a ? b[1] : b[0])); }
+function supRotate() {
+  const mi = MOLS.findIndex(m => m.name === focusName); if (mi < 0) return;
+  supStart(mi);
+  const m = MOLS[mi], c = m.centres.find(x => x.role === 'C2').atom, nb = neighbours(m, c);
+  const anchor = [c].concat(nb.filter(i => m.atoms[i].el === 'C'));          // the stereocenter and its two carbons
+  const iN = nb.find(i => m.atoms[i].el === 'N'), iH = nb.find(i => m.atoms[i].el === 'H');
+  const Dw = worldOf('D', mi), Lw = worldOf('L', mi), fit = bestRotation(pick(Dw, anchor), pick(Lw, anchor));
+  const moved = Dw.map(fit.apply);
+  SUP.fit = fit; SUP.mode = 'rotate'; SUP.s = reduced ? 1 : 0; SUP.s1 = 1;
+  SUP.dev = moved.map((p, i) => norm(sub(p, Lw[i])));
+  SUP.swap = {anchorRms: fit.rms, all: rmsOf(moved, Lw), NN: norm(sub(moved[iN], Lw[iN])), NH: norm(sub(moved[iN], Lw[iH])),
+    HH: norm(sub(moved[iH], Lw[iH])), HN: norm(sub(moved[iH], Lw[iN]))};
+  SUP.done = false;
+  camTo(mean(Lw), theta, phi, pairRadius(6, 5.5));
+  supReadout();
+}
+function supReflect() {
+  const mi = MOLS.findIndex(m => m.name === focusName); if (mi < 0) return;
+  supStart(mi);
+  camTo(mean(worldOf('L', mi)), theta, phi, pairRadius(6, 5.5));
+  SUP.mode = 'reflect'; SUP.s = reduced ? 1 : 0; SUP.s1 = 1; SUP.done = false;
+  supReadout();
+}
+const qI = new THREE.Quaternion(), qT = new THREE.Quaternion(), qS = new THREE.Quaternion();
+function supApply() {
+  if (!SUP.active) return;
+  const g = KIT.D[SUP.mi].group, b = [0, 0, -sep * ZOFF];
+  if (SUP.mode === 'rotate') {
+    const s = SUP.s, f = SUP.fit; qT.set(...f.quat); qS.copy(qI).slerp(qT, s);
+    g.quaternion.copy(qS);
+    const v = new THREE.Vector3(b[0] - f.cp[0], b[1] - f.cp[1], b[2] - f.cp[2]).applyQuaternion(qS);
+    g.position.set(v.x + f.cp[0] + s * (f.cq[0] - f.cp[0]), v.y + f.cp[1] + s * (f.cq[1] - f.cp[1]), v.z + f.cp[2] + s * (f.cq[2] - f.cp[2]));
+  } else if (SUP.mode === 'reflect') {
+    let sz = 1 - 2 * SUP.s; if (Math.abs(sz) < 0.03) sz = sz < 0 ? -0.03 : 0.03;
+    g.quaternion.identity(); g.scale.set(1, 1, sz); g.position.set(0, 0, sz * b[2]);
+  }
+  if (SUP.s >= 1 && !SUP.done) { SUP.done = true; supFinish(); }
+}
+function supFinish() {
+  const mi = SUP.mi, Lw = worldOf('L', mi), Dw = worldOf('D', mi), rms = rmsOf(Dw, Lw);
+  SUP.final = rms;
+  if (SUP.mode === 'rotate') {
+    const g = KIT.D[mi].group;
+    SUP.dev.forEach((d, i) => {
+      if (d <= 0.5) return;
+      const h = new THREE.Mesh(SPH, new THREE.MeshBasicMaterial({color: 0xff5db0, transparent: true, opacity: 0.32, depthWrite: false}));
+      h.scale.setScalar(BY[MOLS[mi].name].atoms[i].el === 'H' ? 0.42 : 0.6); h.position.copy(KIT.D[mi].atoms[i].position);
+      g.add(h); SUP.halos.push(h);
+    });
+  }
+  supReadout();
+}
+function supReadout() {
+  const el = $('supOut'); if (!el) return;
+  const m = BY[focusName]; if (!m) { el.innerHTML = 'Pick a molecule.'; return; }
+  const st = STAT[m.name];
+  if (!SUP.active || SUP.mode === 'mirror') {
+    el.innerHTML = `${configName(m.name, 'K')} in front, ${configName(m.name, 'W')} behind.<br>Best rotation, computed here: <b>${fx(st.rot, 2)} Å</b> rms · with a reflection: <b>${fx(st.ref, 3)} Å</b>`;
+  } else if (SUP.mode === 'rotate') {
+    const w = SUP.swap, cα = m.name === 'mAsp' ? 'C2' : 'Cα';
+    el.innerHTML = SUP.done ? `D turned and moved so that ${cα} and its two carbons sit on L's (${fx(w.anchorRms, 2)} Å): its <b>N</b> lands ${fx(w.NH, 2)} Å from L's H and ${fx(w.NN, 2)} Å from L's N, its <b>H</b> ${fx(w.HN, 2)} Å from L's N: the two have <b>traded places</b>. Pink: atoms more than 0.5 Å from their twin. No rotation does better than <b>${fx(st.rot, 2)} Å</b> rms over all atoms.`
+      : 'Turning the D molecule as a rigid body…';
+  } else {
+    el.innerHTML = SUP.done ? `<span class="ok">Reflected through the picture: <b>${fx(SUP.final, 3)} Å</b> rms. The two coincide: the reflected D molecule is the L molecule.</span>`
+      : 'Reflecting: the molecule flattens into the picture plane and comes out the other side…';
+  }
+}
+
+/* ================= steps ================= */
+const STEPS = [
+  {tag: 'generation 6625', title: '1 · One picture',
+    body: () => `Generation 6625, decoded from <code>binaire.bin</code> in this browser. The twelve bent marks (pink, with a pale single pixel) fix the six stereocenters relative to one another and leave <b>two kits, a mirror pair</b>. Both are in this scene, each built in 3D on its drawing. Face-on they cast the same picture, so from here they look like one. <span class="dim">Drag to turn the scene.</span>`,
+    act: () => { supReset(); isolate = false; setSep(0); setLines(false); labelMode = 'none'; focusName = null; applyIsolation(); camTo(...VIEWS.front()); }},
+  {tag: 'the picture is the mirror', title: '2 · Two readings',
+    body: () => `Read a bent mark with its <b>single pixel nearer</b> (the community rule, ASIS Discord, 13 June 2024): the kit is <b class="l">L</b>, ${DATA.chain.map(n => configName(n, 'K')).join(', ')}, here in front of the picture. Read the <b>wide end</b> as nearer, as in a solid wedge: the kit is <b class="d">D</b>, behind it. Each dashed line joins an atom to its image and is cut in half by the picture: <b>the picture is the mirror</b>. The D models come from their own conformer search; they were not made by reflecting the L ones.`,
+    act: () => { supReset(); isolate = false; setSep(1.25); setLines(true); labelMode = 'mol'; focusOn(null); applyIsolation(); }},
+  {tag: 'not superposable', title: '3 · No rotation makes them one',
+    body: () => `Turn a D molecule as a rigid body until its stereocenter and two of its carbons sit on its L twin's: its NH₂ and its H land on each other's places, and no rotation of the whole molecule does better than the rms shown below. Only a <b>reflection</b>, which flattens the molecule through the picture and out the other side, superposes the two exactly. Mirror images that no rotation superposes: that is what <b>chiral</b> means.`,
+    act: () => { setSep(1); setLines(false); labelMode = 'focus'; if (!focusName) focusName = 'mAsp'; supReset(); isolate = true; focusOn(focusName, 1.25, 1.3); applyIsolation(); showSuperpose(); }},
+  {tag: 'what differs', title: '4 · Equal in all but handedness',
+    body: () => `Mirror images share every property that does not depend on handedness: the force field sees the same molecule. Only <b>signed</b> quantities change sign. On a real sample, optical rotation, circular dichroism or anomalous X-ray diffraction would tell the two apart; the message carries none of these.`,
+    act: () => { supReset(); setSep(1); setLines(false); labelMode = 'focus'; if (!focusName) focusName = 'mAsp'; isolate = true; focusOn(focusName, 0.9, 1.25); applyIsolation(); showTable(); }},
+  {tag: 'the missing bit', title: '5 · Which side is the front?',
+    body: () => `From behind, rows still run down but columns run to your left: the same pixels draw the mirror image, and the single-pixel-nearer rule now gives the <b class="d">D</b> kit. The header pins the raster within its plane (of its eight orientations, only the published one puts the first full 2×2 block at row 40, column 65), but nothing in a flat raster says <b>which face is the front</b>. <span class="dim">(The L kit, now behind the picture, is hidden in this view.)</span> That is the one bit the message cannot carry without a convention shared with the sender. Read from the front, the way screens show images, it gives the <b class="l">L</b> kit, the handedness of the amino acids in Earth's proteins; only the designers can confirm that this is what they meant. <span class="dim">See <a href="asis-stereo.html">the stereo channel</a> and <a href="asis-frontiers.html">the frontiers</a>.</span>`,
+    act: () => { supReset(); isolate = false; hideL = true; setSep(1); setLines(false); labelMode = 'mol'; focusName = null; applyIsolation(); [...$('focusRow').children].forEach(b => b.classList.toggle('active', !b.dataset.name)); camTo(...VIEWS.back()); }},
+];
+let stepIdx = 0;
+function molButtons(onPick) {
+  return `<div class="arow">${DATA.chain.map(n => `<button data-mol="${n}" class="${n === focusName ? 'active' : ''}">${n}</button>`).join('')}</div>`;
+}
+function bindMolButtons(onPick) {
+  $('stepAction').querySelectorAll('button[data-mol]').forEach(b => b.onclick = () => {
+    $('stepAction').querySelectorAll('button[data-mol]').forEach(x => x.classList.toggle('active', x === b));
+    onPick(b.dataset.mol);
+  });
+}
+function showSuperpose() {
+  const a = $('stepAction'); a.style.display = 'block';
+  a.innerHTML = molButtons() + `<div class="arow"><button id="bRot" class="prim">▶ Rotate D onto L</button><button id="bRef">⇋ Reflect</button><button id="bBack">Reset</button></div><div class="readout" id="supOut"></div>`;
+  bindMolButtons(n => { supReset(); focusOn(n, 1.25, 1.3); applyIsolation(); supReadout(); });
+  $('bRot').onclick = supRotate; $('bRef').onclick = supReflect; $('bBack').onclick = () => { supReset(); supReadout(); };
+  supReadout();
+}
+function showTable() {
+  const a = $('stepAction'); a.style.display = 'block';
+  a.innerHTML = molButtons() + '<div id="cmp"></div>';
+  bindMolButtons(n => { focusOn(n, 0.9, 1.25); applyIsolation(); fillTable(); });
+  fillTable();
+}
+const sgn = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
+function fillTable() {
+  const m = BY[focusName], st = STAT[focusName], rot = DATA.rotation.L[focusName];
+  const rows = [];
+  rows.push(['MMFF94 energy, model shown', `${m.energy.L.toFixed(3)}`, `${m.energy.D.toFixed(3)}`, 'kcal/mol']);
+  rows.push(['lowest energy, separate searches', `${m.energy.lowest_L.toFixed(3)}`, `${m.energy.lowest_D.toFixed(3)}`, 'kcal/mol']);
+  rows.push(['all ' + st.pairs + ' interatomic distances', null, null, `identical (largest difference ${fx(st.dist, 4)} Å)`]);
+  st.vol.forEach(v => rows.push([`signed volume at ${focusName === 'mAsp' ? 'C' + (v.role === 'C2' ? '2' : '3') : 'Cα'}`, `${v.L > 0 ? '+' : '−'}${Math.abs(v.L).toFixed(2)}`, `${v.D > 0 ? '+' : '−'}${Math.abs(v.D).toFixed(2)}`, 'Å³']));
+  rows.push(['torsion N–Cα–C–OH', `${st.torsion.L > 0 ? '+' : '−'}${Math.abs(st.torsion.L).toFixed(1)}°`, `${st.torsion.D > 0 ? '+' : '−'}${Math.abs(st.torsion.D).toFixed(1)}°`, '']);
+  rows.push(['CIP descriptor', configName(focusName, 'K').split(')-')[0] + ')', configName(focusName, 'W').split(')-')[0] + ')', '']);
+  rows.push(['[α]D computed (acid, implicit water)', sgn(rot.calc), sgn(-rot.calc), `° · sign kept in ${Math.round(rot.stability * 100)} % of trials`]);
+  rows.push(['[α]D measured', rot.measured === null ? '—' : sgn(rot.measured), rot.measured === null ? '—' : sgn(-rot.measured), rot.measured === null ? 'no measured value found' : 'L: ' + rot.measured_source.replace(/^vendor specifications? quoted in f037: /, 'vendor data, ')]);
+  $('cmp').innerHTML = `<table class="cmp"><tr><th></th><th class="l">L, front</th><th class="d">D, behind</th><th></th></tr>` +
+    rows.map(r => r[1] === null ? `<tr><td>${r[0]}</td><td class="same" colspan="3">${r[3]}</td></tr>`
+      : `<tr><td>${r[0]}</td><td class="v">${r[1]}</td><td class="v">${r[2]}</td><td class="same">${r[3]}</td></tr>`).join('') + '</table>' +
+    `<div class="foot">[α]D: earlier work in <code>${DATA.rotation.source.split(' (')[0]}</code>, B3LYP/aug-cc-pVDZ, protonated form in implicit water, Boltzmann-averaged. On the controls the sign is right for alanine, norvaline and norleucine but wrong for aspartic acid, and magnitudes run 1.4–3× high; a sign kept in under ~80 % of trials (Dab) is not reliable. The D column is the L value with its sign changed, as symmetry requires, not a separate calculation.</div>`;
+}
+function hideAction() { $('stepAction').style.display = 'none'; $('stepAction').innerHTML = ''; }
+function renderStep() {
+  hideAction(); hideL = false;
+  const s = STEPS[stepIdx];
+  $('stepNo').textContent = `step ${stepIdx + 1} / ${STEPS.length}`;
+  $('stepTag').textContent = s.tag;
+  $('stepTitle').textContent = s.title;
+  $('stepBody').innerHTML = s.body();
+  $('stepFill').style.width = ((stepIdx + 1) / STEPS.length * 100) + '%';
+  $('prev').disabled = stepIdx === 0; $('next').disabled = stepIdx === STEPS.length - 1;
+  s.act();
+}
+
+/* ================= exports ================= */
+function dl(href, name) { const a = document.createElement('a'); a.href = href; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+function dlText(text, name, mime) { dl('data:' + (mime || 'text/plain') + ';charset=utf-8,' + encodeURIComponent(text), name); }
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 1900); }
+const sigHeader = () => `${SIG.author} · ${SIG.role} <${SIG.email}> · ${SIG.site}\n${SIG.source}\n${SIG.credit}\n`;
+function doExport(fmt) {
+  if (fmt === 'sdfL') dlText(DATA.sdf.L, 'asis_mirror_L_kit.sdf', 'chemical/x-mdl-sdfile');
+  if (fmt === 'sdfD') dlText(DATA.sdf.D, 'asis_mirror_D_kit.sdf', 'chemical/x-mdl-sdfile');
+  if (fmt === 'json') {
+    const out = {signature: SIG, page: 'asis-mirror.html', checks: CHECKS, method: DATA.method, scale_A_per_px: SC, lift_A: LIFT, zoff_A: ZOFF,
+      rotation: DATA.rotation,
+      molecules: MOLS.map(m => ({name: m.name, full: m.full, formula: m.formula, L: {smiles: m.smiles_L, config: configName(m.name, 'K')},
+        D: {smiles: m.smiles_D, config: configName(m.name, 'W')}, energy: m.energy, superpose: STAT[m.name] && {rotation: STAT[m.name].rot, reflection: STAT[m.name].ref},
+        atoms: m.atoms.map((a, i) => ({el: a.el, picture_id: a.pid, L: m.L[i], D: m.D[i]})), bonds: m.bonds}))};
+    dlText(JSON.stringify(out, null, 1), 'asis_mirror_pair.json', 'application/json');
+  }
+  if (fmt === 'png' && webgl) { if (POST) POST.render(); else renderer.render(scene, camera); dl(renderer.domElement.toDataURL('image/png'), 'asis_mirror_pair.png'); }
+  toast('exported');
+}
+
+/* ================= UI ================= */
+function bindUI() {
+  $('gear').onclick = () => { $('opts').classList.toggle('closed'); $('checks').classList.add('closed'); };
+  $('checksBtn').onclick = () => { $('checks').classList.toggle('closed'); $('opts').classList.add('closed'); };
+  $('checksClose').onclick = () => $('checks').classList.add('closed');
+  $('cH').onchange = applyH;
+  $('cLines').onchange = e => setLines(e.target.checked);
+  $('cSpin').onchange = e => { spin = e.target.checked; };
+  $('sepSlider').oninput = e => { supReset(); sepTarget = sep = +e.target.value / 100; $('sepVal').textContent = (sep * ZOFF).toFixed(1) + ' Å'; applySep(); updateLines(); };
+  $('picSlider').oninput = e => { const v = +e.target.value / 100; if (picMat) { picMat.opacity = v; glassMat.opacity = 0.12 + 0.2 * v; } };
+  const fr = $('focusRow');
+  const all = document.createElement('button'); all.textContent = 'All'; all.classList.add('active'); all.onclick = () => { supReset(); isolate = false; focusOn(null); applyIsolation(); }; fr.appendChild(all);
+  DATA.chain.forEach(n => { const b = document.createElement('button'); b.textContent = n; b.dataset.name = n; b.onclick = () => { supReset(); focusOn(n); applyIsolation(); }; fr.appendChild(b); });
+  $('prev').onclick = () => { if (stepIdx > 0) { stepIdx--; renderStep(); } };
+  $('next').onclick = () => { if (stepIdx < STEPS.length - 1) { stepIdx++; renderStep(); } };
+  $('exportBtn').onclick = e => { e.stopPropagation(); $('exportMenu').classList.toggle('open'); };
+  $('exportMenu').querySelectorAll('button[data-fmt]').forEach(b => b.onclick = () => { doExport(b.dataset.fmt); $('exportMenu').classList.remove('open'); });
+  $('sigNote').innerHTML = `Signed: <b style="color:#ffc857">${SIG.author}</b> · ${SIG.role}<br>&lt;${SIG.email}&gt;<br>${SIG.site}`;
+  document.addEventListener('click', e => { if (!$('exportMenu').contains(e.target) && e.target !== $('exportBtn')) $('exportMenu').classList.remove('open'); });
+  addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT') return;
+    if (e.key === 'ArrowLeft' && stepIdx > 0) { stepIdx--; renderStep(); }
+    if (e.key === 'ArrowRight' && stepIdx < STEPS.length - 1) { stepIdx++; renderStep(); }
+  });
+  addEventListener('resize', () => {
+    if (!webgl) return;
+    camera.aspect = innerWidth / innerHeight; applyViewOffset();
+    renderer.setSize(innerWidth, innerHeight); if (POST) POST.setSize(innerWidth, innerHeight);
+  });
+}
+
+/* ================= frame ================= */
+let frames = 0;
+function animate() {
+  requestAnimationFrame(animate);
+  const k = reduced ? 1 : 0.06;
+  if (Math.abs(sepTarget - sep) > 1e-4) { sep += (sepTarget - sep) * k * 1.2; if (Math.abs(sepTarget - sep) < 1e-3) sep = sepTarget; applySep(); updateLines(); }
+  if (SUP.active && SUP.s < SUP.s1) { SUP.s = Math.min(SUP.s1, SUP.s + (reduced ? 1 : 0.012)); }
+  supApply();
+  if (camAnim) {
+    camAnim.t = Math.min(1, camAnim.t + 0.03);
+    const e = 1 - Math.pow(1 - camAnim.t, 3);
+    target.lerpVectors(camAnim.from, camAnim.to, e);
+    theta = camAnim.th0 + (camAnim.th1 - camAnim.th0) * e; phi = camAnim.ph0 + (camAnim.ph1 - camAnim.ph0) * e;
+    radius = camAnim.r0 + (camAnim.r1 - camAnim.r0) * e; updateCam(); if (camAnim.t >= 1) camAnim = null;
+  }
+  if (spin && !camAnim) { theta += 0.0022; updateCam(); }
+  projectLabels();
+  if (STARS) STARS.userData.update(performance.now());
+  if (POST) POST.render(); else renderer.render(scene, camera);
+  if (++frames === 90) window.READY = true;
+}
+
+/* ================= start ================= */
+function start() {
+  const t0 = performance.now();
+  const {raw} = ASISProofs.payload();
+  R = ASISStereo.analyse(raw);
+  STAT.ms = Math.round(performance.now() - t0);
+  runChecks();
+  $('status').remove();
+  buildScene();
+  bindUI();
+  if (!webgl) { renderStep = () => {}; window.READY = true; return; }
+  buildPicture();
+  MOLS.forEach(m => { KIT.L.push(buildMolecule(m, 'L')); KIT.D.push(buildMolecule(m, 'D')); });
+  buildLines(); buildLabels();
+  ASISSota.polish(world, {envMapIntensity: 0.25});
+  bindOrbit(renderer.domElement);
+  applyViewOffset(); radius = fitRadius(); updateCam(); applySep();
+  const q = new URLSearchParams(location.search), s = parseInt(q.get('step'), 10);
+  if (s >= 1 && s <= STEPS.length) stepIdx = s - 1;
+  if (q.get('mol') && BY[q.get('mol')]) focusName = q.get('mol');
+  renderStep();
+  if (stepIdx === 2 && q.get('do') === 'rotate') supRotate();
+  if (stepIdx === 2 && q.get('do') === 'reflect') supReflect();
+  animate();
+}
+setTimeout(() => { try { start(); } catch (e) { $('err').textContent += 'stopped: ' + e.message + '\n'; window.READY = true; } }, 30);
+</script>
+</body>
+</html>

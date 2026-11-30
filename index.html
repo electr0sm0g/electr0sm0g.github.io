@@ -488,6 +488,7 @@ $('diaBig').textContent=D.diastereomers.count;
 const TOOLS={
   kit:['asis-kit-3d.html','🧬','The 5-monomer kit — 3D story','Ten-step walkthrough: census, assembly, chirality, export.'],
   stereo:['asis-stereo.html','🪞','The stereo channel','Twelve bent marks on the six stereocenters: 64 stereoisomers → 2, with a live chance test.'],
+  mirror:['asis-mirror.html','⇋','The mirror pair','The L and D kits face to face through the picture, in MMFF94 geometry: mirror images no rotation superposes, checked live.'],
   analysis:['asis-analysis.html','📉','Clock · cone · noise','The blind clock, the space-time cone and the robustness curves.'],
   assembly:['asis-assembly-lab.html','⚗️','Assembly laboratory','Kit ⇌ peptide, atom-exact census, Ozma × assembly, sandbox.'],
   water:['asis-zero-water.html','💧','The zero-water figure','The maximum-composition fixed point, vector export.'],
@@ -503,7 +504,7 @@ $('launch-signal').innerHTML=launchCard('apid');
 $('launch-clock').innerHTML=launchCard('analysis');
 $('launch-kit').innerHTML=launchCard('kit');
 $('launch-assembly').innerHTML=launchCard('assembly')+launchCard('water');
-$('launch-ozma').innerHTML=launchCard('stereo')+launchCard('assembly');
+$('launch-ozma').innerHTML=launchCard('stereo')+launchCard('mirror')+launchCard('assembly');
 $('launch-cone').innerHTML=launchCard('cone')+launchCard('analysis');
 $('launch-noise').innerHTML=launchCard('analysis');
 $('launch-all').innerHTML=Object.keys(TOOLS).map(launchCard).join('');
