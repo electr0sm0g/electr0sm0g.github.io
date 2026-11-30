@@ -150,8 +150,8 @@ water away, drawn as a staircase.
 - **Exports:** PNG and **SVG** (vector, with embedded provenance comment).
 
 ### `asis-apid.html` — decoding every APID
-A data-visualisation of the full ESA/TGO telemetry session — ~13 494 packets across 26 APIDs
-(application process IDs). Every claim is recomputed and adversarially re-verified against the
+A data-visualisation of the full ESA/TGO telemetry session — 13 494 packets across 25 APIDs
+(application process IDs), plus 229 230 idle-fill packets on APID 0x7FF. Every claim is recomputed and adversarially re-verified against the
 raw packet log.
 - **Views:** packet timeline, memory-dump choreography (addresses climb 0 → 8212 =
   `binaire.bin`), telecommand acks, an interactive attitude/quaternion reconstruction (drag to
