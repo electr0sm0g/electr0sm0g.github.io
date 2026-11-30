@@ -331,6 +331,13 @@ The site is a static bundle served by GitHub Pages from the root of the `main` b
 push to `main` redeploys it. Keep every file at the repository root, since the pages load the
 shared scripts by relative path.
 
+Every page's `<head>` carries a description, Open Graph tags and the site icon. Link previews
+(Discord, Slack, X, messaging apps) use the same card for every page, `og-image.png`: the body of
+`binaire.bin` read directly, then the same bits at generation 6625. Its address in the tags is absolute
+(`https://electr0sm0g.github.io/og-image.png`), so previews show it only once it is published. The
+icon (`favicon.svg`, `favicon.ico`, `apple-touch-icon.png`) is the decoded layout itself: the
+five molecules of generation 6625 as five amber pixels at their real positions.
+
 ---
 
 ## 9. Repository layout
@@ -353,11 +360,14 @@ asis-fx.js                        DOM aurora / vignette / grain / 2D bloom
 asis-refs.js                      Chemistry + literature citations (ChEMBL/PubMed)
 asis-proofs.js                    Embedded bytes + exact CA stepper (live re-derivation)
 asis-stereo.js                    Drawing → stereocenters → bent marks → configuration (no DOM)
-asis-references.json             Machine-readable citation export
+asis-references.json              Machine-readable citation export
 
 binaire.bin                       The transmitted message (8212 bytes) — ground truth
-apid_viz_data.json               Decoded TGO telemetry session
-image_decodee_t6625.png          The decoded image at generation 6625
+apid_viz_data.json                Decoded TGO telemetry session
+image_decodee_t6625.png           The decoded image at generation 6625
+og-image.png                      Link-preview card (body read directly → generation 6625)
+favicon.svg, favicon.ico          Site icon: the five molecules of generation 6625
+apple-touch-icon.png              The same icon for phone home screens (180 × 180)
 LICENSE                           Apache License 2.0
 ```
 
