@@ -81,18 +81,19 @@ fetch a single file: the stereo page reads the served `binaire.bin` to check it 
 embedded copy, a check it skips under `file://`.
 
 **On the web** — the site is a static bundle; see [§8 Publishing](#8-publishing) for GitHub
-Pages. Start at `index.html`; every tool opens from its "Explore every step in 3D" cards
+Pages. Start at `index.html`; every tool but the 2D sandbox opens from its "Explore every step in 3D" cards
 (each opens in a **new tab**).
 
 Browser: any modern Chromium/Firefox/Safari. Three.js r128 is loaded from a CDN. The home page,
-the stereo page and the two space-time pages (`margolus-*.html`) honour
+the stereo page, the mirror page and the two space-time pages (`margolus-*.html`) honour
 `prefers-reduced-motion`; the other 3D pages keep their motion.
 
 ---
 
 ## 3. The pages
 
-Eleven standalone instruments. `index.html` is the hub; the rest are launched from it.
+Twelve standalone pages. `index.html` is the hub; every other page opens from its cards except the
+2D sandbox (`margolus-2d-t-extrusion-3d.html`), which no page links.
 
 ### `index.html` — the narrative hub
 Scroll-driven story of the whole decode over a fixed 3D molecular stage (starfield + nebula),
@@ -158,7 +159,8 @@ Inverse anti-cryptography: **draw a target**, choose a rule/depth, and get a rea
 and the cold reconstruction is verified. The page also tests whether the message is **blindly
 decodable**: a blind compression clock (a coarse scan, then every generation around its lowest
 point) either lands exactly on your chosen depth, lands close to it, or misses — the verdict says
-which (the filled-disc preset is found exactly only at shallow depths such as 120).
+which (the filled-disc preset is found exactly at 120 and missed at 6625: what decides it is whether the
+depth falls on the clock's coarse scan, not how deep it is).
 - **Controls:** drawing canvas, grid size (64–4096), dithering (Bayer4/Bayer8/Floyd–Steinberg/
   Atkinson/Otsu), rule picker, **Encode & verify ▸**, condensation-timeline replay.
 - **Exports:** `.bin` (transmittable), PNG, JSON (with provenance), animated **GIF**, **WebM**
@@ -169,7 +171,8 @@ which (the filled-disc preset is found exactly only at shallow depths such as 12
 Tabbed analysis dashboard.
 - **Clock:** compressed-size curve over 20 000 generations with the minimum at 6625.
 - **Cone:** the space-time cone of CA slices condensing to the amber t = 6625 floor.
-- **Noise:** robustness curves (components / size-alphabet / heavy-atom mass vs bit-flip rate).
+- **Noise:** recovery of the 42 heavy atoms against the number of bit flips at generation 0 (0 to 8), at
+  depth 6625 and at depth 100, 40 trials per point.
 - **Proofs:** the same six cards as the index (four recomputed live, two cited offline).
 
 ### `asis-frontiers.html` — the information ladder
@@ -226,7 +229,7 @@ Reused across pages — do not reinvent.
 - `apid_viz_data.json` — the decoded TGO telemetry session for `asis-apid.html`.
 - `image_decodee_t6625.png` — the decoded bit-plane image at generation 6625.
 - `asis-references.json` — machine-readable citation export: 5 monomers, 23 references,
-  6 groups, 3 provenance entries (generated from `asis-refs.js`).
+  6 groups, 4 provenance fields (generated from `asis-refs.js`).
 
 ---
 
@@ -333,8 +336,9 @@ The other figures (clock curve, cone, noise curves, tables) are drawn from data 
 pages, computed offline from the same bytes. The stereo page recomputes its whole analysis from
 the bytes in the browser (`asis-stereo.js`).
 
-Exports across the site embed provenance (author, ISO timestamp, source) into SDF/JSON/SVG so a
-downloaded artifact carries its own attribution.
+Exports carry their attribution where the format allows it (a transmittable `.bin` holds only the message):
+the author or the site address is written into every other exported file, and the JSON exports of the kit,
+stereo and mirror pages, like the mirror page's SDF, also record the source and an ISO 8601 export time.
 
 ---
 

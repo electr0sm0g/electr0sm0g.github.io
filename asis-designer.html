@@ -304,7 +304,7 @@ const EXTRA_RULES=[
   {key:'antitranspose',name:'Anti-transpose',desc:'Reflect across the anti-diagonal: swap TL↔BR, fix TR,BL.',cat:'geometric',conserve:true,fwd:[0,8,2,10,4,12,6,14,1,9,3,11,5,13,7,15]},
   {key:'hpp',name:'HPP gas collision',desc:'HPP lattice gas: every particle crosses its block to the opposite corner (free streaming); a head-on diagonal pair turns 90° to the other diagonal (6↔9). Conserves particles and momentum.',cat:'lattice-gas',conserve:true,seed:0x03c0,fwd:[0,8,4,12,2,10,9,14,1,6,5,13,3,11,7,15]},
   {key:'bbm',name:'BBM billiard-ball',desc:'Margolus billiard-ball model: a lone particle moves to the opposite corner, a head-on diagonal pair turns to the other diagonal, every other block stays as it is (walls and mirrors). A universal reversible computer.',cat:'lattice-gas',conserve:true,seed:0x03c0,fwd:[0,8,4,3,2,5,9,7,1,6,10,11,12,13,14,15]},
-  {key:'tmgas',name:'TM-gas',desc:'Toffoli–Margolus reversible gas: lone particles turn to stream, axis-pair collisions bounce (vertical↔horizontal pair).',cat:'lattice-gas',conserve:true,fwd:[0,4,1,3,8,10,6,7,2,9,5,11,12,13,14,15]},
+  {key:'tmgas',name:'Quarter-turn gas',desc:'Quarter-turn gas (not the Toffoli–Margolus gas, which alternates its turning direction): the same table every step turns a lone particle a quarter-turn counter-clockwise, so it circles a 2×2 square and is back every 4 steps; a vertical pair crosses the block (left↔right); horizontal and diagonal pairs stay.',cat:'lattice-gas',conserve:true,fwd:[0,4,1,3,8,10,6,7,2,9,5,11,12,13,14,15]},
   {key:'wall-bounce',name:'Wall bounce',desc:'Reflecting-wall collision: horizontal pair bounces (3↔12) and vertical pair bounces (5↔10); an involution.',cat:'lattice-gas',conserve:true,fwd:[0,1,2,12,4,10,6,7,8,9,5,11,3,13,14,15]},
   // Tables this page used for "HPP" and "BBM" before 30 November 2026 (single particles stood still): not offered,
   // kept only so that files written with them are still recognised from their header and decoded.
@@ -667,25 +667,30 @@ function factorPow2(n){let e=0,m=n;while(m%2===0){m/=2;e++;}return m===1?e:null;
 function signalNote(){const bitsN=N*N,e=factorPow2(bitsN);
   const kb=bitsN/8/1024, bodySz = kb>=1024 ? (kb/1024).toFixed(1)+' MB' : kb.toFixed(0)+' KB';
   const heavy = N>=512 ? ` <span style="color:#ffc857">Heavy grid — ${bodySz} body; the blind clock steps the automaton ~2× the depth over ${bitsN.toLocaleString()} cells, so <i>Encode &amp; verify</i> takes a few seconds${N>=1024?(N>=4096?' (up to minutes at 4096)':' (tens of seconds at 1024–2048)'):''}. Progress is shown live.</span>` : '';
-  $('signal').innerHTML=`Body = <b class="mono">${bitsN.toLocaleString()}</b> bits = <span class="mono">2^${e}</span> = ${N}×${N}, the obvious square, as in ASIS (2¹⁶ = 256×256); unlike Arecibo (1679 = 23×73), the length alone does not single out one frame. Read directly, the body is the scrambled field, <b>not a direct bitmap</b>: the picture appears only after the chosen depth.${heavy}`;}
+  $('signal').innerHTML=`Body = <b class="mono">${bitsN.toLocaleString()}</b> bits = <span class="mono">2^${e}</span> = ${N}×${N}, the obvious square, as in ASIS (2¹⁶ = 256×256); unlike Arecibo (1679 = 23×73), the length alone does not single out one frame. Read directly, the body is <b>not the picture</b>: a sparse drawing like A Sign in Space's comes out as scattered noise, but blocks the rule leaves unchanged stay in place (under single rotation, every block holding two or more particles), so large filled areas can show through before the chosen depth.${heavy}`;}
 signalNote();
 
 /* ===================== header / footer generation ===================== */
 function ruleDemoWords(rk,n=4){ // evolve a 4x4 seed 3 steps -> 4 words (self-describing rule demo)
-  // seed: 0x0690 as in A Sign in Space; HPP and BBM use 0x03c0, because 0x0690 never forms the head-on pair that
-  // distinguishes them from a plain 180° rotation (their headers would otherwise be identical to rot180's).
+  // seed: 0x0690 as in A Sign in Space; HPP and BBM use 0x03c0, because from 0x0690 neither meets the head-on pair
+  // that shows its collision rule (HPP's header would then equal rot180's; BBM's, 0690 9006 9006 0690, would not).
   let g=new Uint8Array(16); const seed=RULES[rk].seed||0x0690; for(let i=0;i<16;i++)g[i]=(seed>>(15-i))&1;
   const words=[]; const t=RULES[rk].fwd;
   const w=gg=>{let v=0;for(let i=0;i<16;i++)v=(v<<1)|gg[i];return v;};
   words.push(w(g)); for(let k=0;k<3;k++){g=step(g,k&1,t,4);words.push(w(g));}
   return words; // 4 x 16-bit
 }
-function factorize(D){ // up to 4 balanced factors whose product = D (for the footer run-lengths)
+function factorize(D){ // factors whose product = D, for the footer run lengths: up to 4 balanced factors, or, when
+  // those sum past 68 but the prime factors fit (the smallest possible sum), the prime factors: 6784 = 2·2·2·2·2·2·2·53
   let best=[D];
   const rec=(m,parts)=>{ if(parts.length>=3){parts=[...parts,m];if(parts.reduce((a,b)=>a+b,0)<best.reduce((a,b)=>a+b,0)||best.length===1)best=parts;return;}
     for(let f=2;f<=Math.sqrt(m);f++){if(m%f===0)rec(m/f,[...parts,f]);}
     const p=[...parts,m]; if(best.length===1||p.reduce((a,b)=>a+b,0)<best.reduce((a,b)=>a+b,0))best=p; };
-  rec(D,[]); return best;
+  rec(D,[]);
+  const total=a=>a.reduce((x,y)=>x+y,0);
+  if(total(best)>68){ const pf=[]; let m=D; for(let q=2;q*q<=m;q++) while(m%q===0){pf.push(q);m/=q;} if(m>1)pf.push(m);
+    if(total(pf)<=68) best=pf; }
+  return best;
 }
 // 80-bit footer, read as in A Sign in Space: alternating 1/0 runs fill the first 68 bits exactly, the depth is the
 // product of their lengths, and 12 ones close the footer (5·5·5·53 = 6625 gives f8 3e 00 00 00 00 00 00 0f ff).
@@ -707,8 +712,8 @@ function legacyFooterHex(D){ const f=factorize(D); const b=[]; let bit=1;
   while(b.length<68) b.push(0); while(b.length<80) b.push(1);
   const bytes=new Uint8Array(10); for(let i=0;i<80;i++) if(b[i]) bytes[i>>3]|=(1<<(7-(i&7)));
   return hx(bytes); }
-// The run-length region holds 68 bits before the 12-bit end marker: a depth whose balanced factors sum to more
-// than 68 cannot be written. Reject those at the source so no unreadable .bin is emitted.
+// The run-length region holds 68 bits before the 12-bit end marker: a depth whose prime factors (the smallest
+// possible factor-sum) add up to more than 68 cannot be written. Reject those at the source so no unreadable .bin is emitted.
 function assertDepthEncodable(D){ const f=factorize(D), sum=f.reduce((a,b)=>a+b,0);
   if(sum>68) throw new Error('depth '+D+' is not footer-encodable (factor-sum '+sum+' = '+f.join('·')+' > 68). Pick a footer-safe depth.');
   return f; }
@@ -721,7 +726,7 @@ const hx=u8=>[...u8].map(b=>b.toString(16).padStart(2,'0')).join(' ');
 
 /* ===================== gzip clock + sha ===================== */
 async function gzipLen(u8){const cs=new CompressionStream('gzip');const w=cs.writable.getWriter();w.write(u8);w.close();const rd=cs.readable.getReader();let n=0;for(;;){const{done,value}=await rd.read();if(done)break;n+=value.length;}return n;}
-function pack(g){const out=new Uint8Array(Math.ceil(N*N/8));for(let i=0;i<N*N;i++)if(g[i])out[i>>3]|=(1<<(i&7));return out;}   // LSB-first, used internally by the blind clock (bit order is irrelevant to its minimum)
+function pack(g){const out=new Uint8Array(Math.ceil(N*N/8));for(let i=0;i<N*N;i++)if(g[i])out[i>>3]|=(1<<(i&7));return out;}   // LSB-first, used internally by the blind clock; the bit order changes the compressed sizes and, when the dip is shallow, can move the minimum
 // ASIS binaire.bin bit-packing: MSB-first, row-major (byte b, bit k) → pixel b*8+k = (byte>>(7-k))&1
 function packMSB(g,n){const out=new Uint8Array(Math.ceil(n*n/8));for(let i=0;i<n*n;i++)if(g[i])out[i>>3]|=(1<<(7-(i&7)));return out;}
 function unpackMSB(bytes,n,off){off=off|0;const g=new Uint8Array(n*n);for(let i=0;i<n*n;i++)g[i]=(bytes[off+(i>>3)]>>(7-(i&7)))&1;return g;}

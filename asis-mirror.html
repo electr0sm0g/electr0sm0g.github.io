@@ -856,19 +856,37 @@ function renderStep() {
 function dl(href, name) { const a = document.createElement('a'); a.href = href; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
 function dlText(text, name, mime) { dl('data:' + (mime || 'text/plain') + ';charset=utf-8,' + encodeURIComponent(text), name); }
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 1900); }
-const sigHeader = () => `${SIG.author} · ${SIG.role} <${SIG.email}> · ${SIG.site}\n${SIG.source}\n${SIG.credit}\n`;
+const nowISO = () => new Date().toISOString();
+function signedSDF(text, kit) {                  // every record carries the signature, the source and the export time
+  const fields = `>  <exported_by>\n${SIG.author} · ${SIG.role} <${SIG.email}> · ${SIG.site}\n\n` +
+    `>  <source>\n${SIG.source}; ${SIG.credit}\n\n>  <page>\n${SIG.site}/asis-mirror.html (${kit} kit)\n\n>  <exported_at>\n${nowISO()}\n\n`;
+  return text.replace(/^\$\$\$\$$/gm, () => fields + '$$$$');
+}
+function exportPNG() {                            // the scene plus a signature bar, as on the kit page
+  if (POST) POST.render(); else renderer.render(scene, camera);
+  const src = renderer.domElement, W = src.width, H = src.height, k = W / innerWidth, bar = Math.round(64 * k);
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H + bar;
+  const g = cv.getContext('2d');
+  g.fillStyle = '#060913'; g.fillRect(0, 0, W, H + bar); g.drawImage(src, 0, 0);
+  g.fillStyle = '#0b1120'; g.fillRect(0, H, W, bar);
+  g.fillStyle = '#ffc857'; g.font = `${Math.round(18 * k)}px 'IBM Plex Mono', monospace`;
+  g.fillText('A Sign in Space — the mirror pair  ·  ' + STEPS[stepIdx].title.replace(/^\d+ · /, ''), 16 * k, H + 26 * k);
+  g.fillStyle = '#8fa1c7'; g.font = `${Math.round(14 * k)}px 'IBM Plex Mono', monospace`;
+  g.fillText(`${SIG.author} · ${SIG.role}  <${SIG.email}>   ${SIG.site}   ${nowISO()}`, 16 * k, H + 48 * k);
+  dl(cv.toDataURL('image/png'), 'asis_mirror_pair.png');
+}
 function doExport(fmt) {
-  if (fmt === 'sdfL') dlText(DATA.sdf.L, 'asis_mirror_L_kit.sdf', 'chemical/x-mdl-sdfile');
-  if (fmt === 'sdfD') dlText(DATA.sdf.D, 'asis_mirror_D_kit.sdf', 'chemical/x-mdl-sdfile');
+  if (fmt === 'sdfL') dlText(signedSDF(DATA.sdf.L, 'L'), 'asis_mirror_L_kit.sdf', 'chemical/x-mdl-sdfile');
+  if (fmt === 'sdfD') dlText(signedSDF(DATA.sdf.D, 'D'), 'asis_mirror_D_kit.sdf', 'chemical/x-mdl-sdfile');
   if (fmt === 'json') {
-    const out = {signature: SIG, page: 'asis-mirror.html', checks: CHECKS, method: DATA.method, scale_A_per_px: SC, lift_A: LIFT, zoff_A: ZOFF,
+    const out = {signature: SIG, source: SIG.source, exported: nowISO(), page: 'asis-mirror.html', checks: CHECKS, method: DATA.method, scale_A_per_px: SC, lift_A: LIFT, zoff_A: ZOFF,
       rotation: DATA.rotation,
       molecules: MOLS.map(m => ({name: m.name, full: m.full, formula: m.formula, L: {smiles: m.smiles_L, config: configName(m.name, 'K')},
         D: {smiles: m.smiles_D, config: configName(m.name, 'W')}, energy: m.energy, superpose: STAT[m.name] && {rotation: STAT[m.name].rot, reflection: STAT[m.name].ref},
         atoms: m.atoms.map((a, i) => ({el: a.el, picture_id: a.pid, L: m.L[i], D: m.D[i]})), bonds: m.bonds}))};
     dlText(JSON.stringify(out, null, 1), 'asis_mirror_pair.json', 'application/json');
   }
-  if (fmt === 'png' && webgl) { if (POST) POST.render(); else renderer.render(scene, camera); dl(renderer.domElement.toDataURL('image/png'), 'asis_mirror_pair.png'); }
+  if (fmt === 'png' && webgl) exportPNG();
   toast('exported');
 }
 
