@@ -196,7 +196,7 @@ Reused across pages — do not reinvent.
 | `asis-fx.js` | `ASISFx.{overlay, aurora, bloom}` | DOM aurora backdrop, vignette, SVG-noise grain, optional scanline; a 2D-canvas additive-bloom compositor. |
 | `asis-refs.js` | `window.ASIS_REFS` — `monomers`, `refs`, `groups`, `abioticLabel`, `refLink()`, `monomerLine()`, `sectionHTML()`, `chemblURL()` | Single source of truth for chemistry (ChEMBL, EMBL-EBI) and literature (PubMed/DOI) citations. |
 | `asis-stereo.js` | `window.ASISStereo` — `analyse()`, `decode()`, `step()`, `components()` | Drawing → bond graph → stereocenters → bent marks → CIP labels under both depth rules; chance model; six-point gap table. No DOM: also runs under Node. |
-| `asis-proofs.js` | `window.ASISProofs` — `stepM()`, `census()`, `headerProof()`, `footerProof()`, `derive()` | Embeds `binaire.bin` as base64 + the exact CA stepper; recomputes the decode live in-browser. |
+| `asis-proofs.js` | `window.ASISProofs` — `derive()`, `payload()`, `census()`, `pack()`, `TSTAR`, `POP`, `N` | Embeds `binaire.bin` as base64 + the exact CA stepper and its inverse; `derive()` recomputes the decode live in-browser (conservation, round trip, census, header rule, footer count). The stepper and the header/footer checks are internal. |
 
 **Data assets**
 - `binaire.bin` — 8212 bytes. The 8192 central bytes are the real 256×256 message (MSB-first);
