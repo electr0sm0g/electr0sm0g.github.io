@@ -153,7 +153,7 @@ footer .sig{border:0}
     </div>
     <div class="card">
       <div class="kick">4 · blind decodability</div>
-      <div class="lbl">compression clock (no key — only a clock)</div>
+      <div class="lbl">compression clock (finds the depth without the footer)</div>
       <canvas id="clock" class="smooth" height="170"></canvas>
       <div id="verdict" class="verdict">—</div>
       <div id="progbar"><div id="progfill"></div></div>
@@ -223,7 +223,7 @@ footer .sig{border:0}
         <button data-x="json">recipe .json</button>
         <button data-x="gpu">condense viewer ↗</button>
       </div>
-      <div class="sig">Recipe &amp; figure signed:<br><b style="color:#ffc857">Etienne Lacoche</b> · Researcher · &lt;etienne.lacoche@pm.me&gt;<br>https://www.asignin.space</div>
+      <div class="sig">Recipe &amp; figure signed:<br><b style="color:#ffc857">Etienne Lacoche</b> · Researcher · &lt;etienne.lacoche@pm.me&gt;<br>https://electr0sm0g.github.io</div>
     </div>
     <div class="card">
       <div class="kick">8 · load &amp; replay a .bin</div>
@@ -257,13 +257,13 @@ footer .sig{border:0}
 </div>
 
 <footer>Operationalising the self-signalling decodability framework · after Lacoche, <i>What a Blind Decoder Can and Cannot Recover</i>
-  <div class="sig"><b style="color:#ffc857">Etienne Lacoche</b> · Researcher · &lt;etienne.lacoche@pm.me&gt; · https://www.asignin.space</div>
+  <div class="sig"><b style="color:#ffc857">Etienne Lacoche</b> · Researcher · &lt;etienne.lacoche@pm.me&gt; · https://electr0sm0g.github.io</div>
 </footer>
 
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const SIG={author:'Etienne Lacoche', role:'Researcher',email:'etienne.lacoche@pm.me',site:'https://www.asignin.space'};
+const SIG={author:'Etienne Lacoche', role:'Researcher',email:'etienne.lacoche@pm.me',site:'https://electr0sm0g.github.io'};
 let N=64;
 
 /* ===================== reversible rules (16-state block permutations) ===================== */
@@ -620,7 +620,7 @@ addEventListener('resize',()=>sizeCanvas());
 /* ===================== presets ===================== */
 function disc(cy,cx,r){for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)if(dx*dx+dy*dy<=r*r){const y=cy+dy,x=cx+dx;if(y>=0&&y<N&&x>=0&&x<N)grid[y*N+x]=1;}}
 const PRE={
- 'kit (ASIS quincunx)':()=>{grid.fill(0);const s=N/256;const C=[[53,64,8],[77,154,7],[144,44,9],[157,202,8],[189,100,8]];
+ 'kit (ASIS layout)':()=>{grid.fill(0);const s=N/256;const C=[[53,64,8],[77,154,7],[144,44,9],[157,202,8],[189,100,8]];
     C.forEach(([y,x,r])=>disc(Math.round(y*N/256),Math.round(x*N/256),Math.max(2,Math.round(r*N/256*2))));
     [[59,110],[104,188],[118,197],[160,76],[175,168],[181,145]].forEach(([y,x])=>{const yy=Math.round(y*N/256),xx=Math.round(x*N/256);if(yy<N&&xx<N)grid[yy*N+xx]=1;});render();},
  '5 blobs':()=>{grid.fill(0);for(let k=0;k<5;k++)disc(10+Math.floor(Math.random()*(N-20)),10+Math.floor(Math.random()*(N-20)),3+Math.floor(Math.random()*3));render();},
@@ -653,7 +653,7 @@ function factorPow2(n){let e=0,m=n;while(m%2===0){m/=2;e++;}return m===1?e:null;
 function signalNote(){const bitsN=N*N,e=factorPow2(bitsN);
   const kb=bitsN/8/1024, bodySz = kb>=1024 ? (kb/1024).toFixed(1)+' MB' : kb.toFixed(0)+' KB';
   const heavy = N>=512 ? ` <span style="color:#ffc857">Heavy grid — ${bodySz} body; the blind clock steps the automaton ~2× the depth over ${bitsN.toLocaleString()} cells, so <i>Encode &amp; verify</i> takes a few seconds${N>=1024?(N>=4096?' (up to minutes at 4096)':' (tens of seconds at 1024–2048)'):''}. Progress is shown live.</span>` : '';
-  $('signal').innerHTML=`Body = <b class="mono">${bitsN.toLocaleString()}</b> bits = <span class="mono">2^${e}</span> — a pure power of two, no semiprime factorisation. Like ASIS (2¹⁶), the length itself signals <b>“not a direct bitmap”</b> — unlike Arecibo (1679 = 23×73).${heavy}`;}
+  $('signal').innerHTML=`Body = <b class="mono">${bitsN.toLocaleString()}</b> bits = <span class="mono">2^${e}</span> = ${N}×${N}, the obvious square, as in ASIS (2¹⁶ = 256×256); unlike Arecibo (1679 = 23×73), the length alone does not single out one frame. Read directly, the body is the scrambled field, <b>not a direct bitmap</b>: the picture appears only after the chosen depth.${heavy}`;}
 signalNote();
 
 /* ===================== header / footer generation ===================== */
@@ -780,7 +780,7 @@ $('loadBin').onchange=async e=>{ const file=e.target.files&&e.target.files[0]; $
     LOADED={ N:r.N, D:r.depth, rk:r.ruleKey, body:r.body.slice(), target:target.slice() };
     mountCondense(LOADED); $('loadPop').disabled=false; toast('loaded — replaying condensation'); condStop&&condStop();
   }catch(err){ $('loadInfo').innerHTML='<span class="f">✗ could not read file: '+(err&&err.message||err)+'</span>'; $('loadPop').disabled=true; LOADED=null; } };
-$('loadPop').onclick=()=>{ if(!LOADED)return; writeHandoff(LOADED); window.open('asis-webgpu.html','_blank'); };
+$('loadPop').onclick=()=>{ if(!LOADED)return; openViewer(LOADED); };
 
 /* ===================== connected-component size census ===================== */
 function census(g){const lab=new Int32Array(N*N).fill(0);let cur=0;const sizes={};const st=[];
@@ -936,7 +936,7 @@ function makeZip(files){ const enc=new TextEncoder(), DOSTIME=0x0000, DOSDATE=0x
 function downloadZip(files, filename){ dl(URL.createObjectURL(new Blob([makeZip(files)],{type:'application/zip'})), filename||'bundle.zip'); }
 document.querySelectorAll('.exbtns button').forEach(b=>b.onclick=()=>{ if(!LAST){toast('encode a message first');return;}
   const x=b.dataset.x;
-  if(x==='gpu'){ writeHandoff(LAST); window.open('asis-webgpu.html','_blank'); toast('opening condense viewer…'); return; }
+  if(x==='gpu'){ if(openViewer(LAST)) toast('opening condense viewer…'); return; }
   if(x==='bin'){ dl(URL.createObjectURL(new Blob([LAST.file],{type:'application/octet-stream'})),`asis_message_${N}_d${LAST.D}.bin`); toast('message .bin exported'); }
   if(x==='json'){ const rec={signature:{author:SIG.author,role:SIG.role,email:SIG.email,site:SIG.site},design:{grid:N,rule:LAST.rk,depth:LAST.D,bit_count:N*N,self_signalling:'2^'+factorPow2(N*N)},
       format:{layout:'header(10 B) + body(N*N/8 B) + footer(10 B)',dtype:'uint8',bit_order:'MSB-first, row-major',body:'generation 0 (scrambled transmitted plane)',total_bytes:LAST.file.length,same_as:'A Sign in Space binaire.bin'},
@@ -953,6 +953,11 @@ document.querySelectorAll('.exbtns button').forEach(b=>b.onclick=()=>{ if(!LAST)
 
 /* ===================== 4b · watch it condense ===================== */
 const HANDOFF_KEY='asis_handoff';
+/* The standalone full-screen viewer that reads this hand-off (asis-webgpu.html) is not in the repository,
+   so its three buttons stay hidden; set VIEWER to its file name once the page is added. */
+const VIEWER=null;
+function openViewer(L){ if(!VIEWER||!L) return false; writeHandoff(L); window.open(VIEWER,'_blank'); return true; }
+if(!VIEWER) [$('condPop2'), $('loadPop'), document.querySelector('.exbtns button[data-x="gpu"]')].forEach(b=>{ if(b) b.style.display='none'; });
 let CV=null;                                        // condensation-viewer state
 function mountCondense(L){
   const scrubMax=Math.min(2*L.D, Math.ceil(1.5*L.D));
@@ -1004,7 +1009,7 @@ $('condGhost').onclick=()=>{ if(!CV)return; CV.ghost=!CV.ghost; $('condGhost').c
 $('condScrub').oninput=e=>{ if(!CV)return; condStop(); $('condGen').textContent=e.target.value; };
 $('condScrub').onchange=e=>condGoto(+e.target.value);
 $('condSpeed').oninput=e=>{ $('condSpV').textContent=e.target.value; if(CV)CV.speed=+e.target.value; };
-$('condPop2').onclick=()=>{ if(!LAST){toast('encode a message first');return;} writeHandoff(LAST); window.open('asis-webgpu.html','_blank'); };
+$('condPop2').onclick=()=>{ if(!LAST){toast('encode a message first');return;} openViewer(LAST); };
 requestAnimationFrame(condLoop);
 
 /* ===================== signed figure recorder (GIF + WebM) ===================== */
@@ -1233,7 +1238,7 @@ $('seqDecode').onchange=async e=>{ const f=e.target.files[0]; $('seqDecode').val
   }catch(err){ $('seqStatus').textContent='✗ '+err.message; toast(err.message); } };
 
 /* init */
-initGPU(); resize(); PRE['kit (ASIS quincunx)']();
+initGPU(); resize(); PRE['kit (ASIS layout)']();
 </script>
 <script src="asis-fx.js"></script>
 <script>try{ ASISFx.aurora({ vignette:0.4 }); }catch(e){}</script>

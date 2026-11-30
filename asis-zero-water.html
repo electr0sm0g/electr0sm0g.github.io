@@ -40,20 +40,20 @@ svg{display:block;width:100%;height:auto}
 <div class="bar">
   <button id="png">Export PNG</button>
   <button id="svg">Export SVG (vector)</button>
-  <div class="sig"><b style="color:#ffc857">Etienne Lacoche</b> · Researcher · &lt;etienne.lacoche@pm.me&gt;<br>https://www.asignin.space</div>
+  <div class="sig"><b style="color:#ffc857">Etienne Lacoche</b> · Researcher · &lt;etienne.lacoche@pm.me&gt;<br>https://electr0sm0g.github.io</div>
 </div>
 
 <script>
 'use strict';
 const SVGNS='http://www.w3.org/2000/svg';
-const SIG={author:'Etienne Lacoche', role:'Researcher',email:'etienne.lacoche@pm.me',site:'https://www.asignin.space'};
+const SIG={author:'Etienne Lacoche', role:'Researcher',email:'etienne.lacoche@pm.me',site:'https://electr0sm0g.github.io'};
 const SUB={'0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉'};
 const sub=s=>String(s).replace(/(\d)/g,d=>SUB[d]);
 
 // waters w = number of amide bonds; each bond is a condensation: -1 O, -2 H, heavy -1
 const NODES=[0,1,2,3,4,5].map(w=>({ w, O:12-w, H:52-2*w, heavy:42-w,
   comp: w>=4?1:5-w,
-  name: ['the decoded message','1 bond · 4 fragments','2 bonds · 3 fragments','3 bonds · 2 fragments','linear pentapeptide','cyclic pentapeptide'][w],
+  name: ['the decoded message','1 bond · 4 molecules','2 bonds · 3 molecules','3 bonds · 2 molecules','linear pentapeptide','cyclic pentapeptide'][w],
   kind: w===0?'kit':(w===4?'linear':(w===5?'cyclic':'partial')) }));
 
 const W=1000,H=560;

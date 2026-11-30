@@ -88,8 +88,8 @@ footer{text-align:center;margin-top:30px;color:var(--txt-dim);font-size:11px}
 </div>
 
 <footer>
-  A step-by-step supplement to the ASIS decode · reproduced independently this session.
-  <div class="sig"><b style="color:#ffc857">Etienne Lacoche</b> · Researcher · &lt;etienne.lacoche@pm.me&gt; · https://www.asignin.space</div>
+  A step-by-step supplement to the ASIS decode · reproduced independently from binaire.bin.
+  <div class="sig"><b style="color:#ffc857">Etienne Lacoche</b> · Researcher · &lt;etienne.lacoche@pm.me&gt; · https://electr0sm0g.github.io</div>
 </footer>
 
 <script id="data" type="application/json">{"bits": {"target": {"C": 24, "N": 6, "O": 12, "H": 52}, "kit_in_full_space": true, "kit_in_natural_space": true, "full": {"candidates": 710, "fiber": 25856, "ambiguity_bits": 14.66}, "natural": {"candidates": 14, "fiber": 39, "ambiguity_bits": 5.29}, "config": {"stereocenters": 6, "states": 64, "bits": 6, "drawn_bits": 5, "absent_bits": 1, "surviving_states": 2}, "layers": [{"layer": "composition (aggregate)", "carried_by": "the atom census", "status": "fully specified", "note": "C24 N6 O12 \u00b7 52 H is pinned exactly by the 625-pixel census"}, {"layer": "identity (which 5 monomers)", "carried_by": "the drawn bond graph", "status": "census-ambiguous", "full_bits": 14.66, "natural_bits": 5.29, "note": "the census leaves this many bits open; the explicit bonds resolve it to one set"}, {"layer": "configuration, relative (5 of the 6 bits)", "carried_by": "the twelve bent bond marks", "status": "recoverable from the drawing", "bits": 5, "note": "two bent marks on each of the 6 stereocenters fix every center relative to the others: 64 stereoisomers -> 2"}, {"layer": "configuration, absolute (handedness)", "carried_by": "\u2014 (unencodable in 2D)", "status": "absent", "bits": 1, "note": "which mirror image: no flat picture can carry it without a convention shared with the sender"}]}, "phase": {"sizes": [32, 48, 64], "comps": [1, 2, 3, 4, 5, 6, 8, 10, 12], "depth": 40, "trials": 40, "P": {"32": [0.375, 0.85, 0.875, 0.975, 1.0, 1.0, 1.0, 1.0, 1.0], "48": [0.5, 0.65, 0.825, 1.0, 1.0, 0.975, 1.0, 1.0, 1.0], "64": [0.425, 0.7, 0.95, 0.95, 1.0, 1.0, 1.0, 1.0, 1.0]}, "critical": {"32": null, "48": null, "64": null}}, "extras": {"h0": {"curve": [[0.5, 625], [1.0, 367], [1.5, 195], [2.0, 113], [2.5, 58], [3.0, 11], [3.5, 11], [4.0, 11], [4.5, 11], [5.0, 11], [5.5, 11], [6.0, 11], [6.5, 11], [7.0, 11], [7.5, 11], [8.0, 11], [8.5, 11], [9.0, 11], [9.5, 11], [10.0, 11], [10.5, 11], [11.0, 11], [11.5, 11], [12.0, 11], [12.5, 11], [13.0, 11], [13.5, 11], [14.0, 11], [14.5, 11], [15.0, 11], [15.5, 11], [16.0, 11], [16.5, 11], [17.0, 10], [17.5, 10], [18.0, 10], [18.5, 9], [19.0, 9], [19.5, 9], [20.0, 9]], "plateau": {"components": 11, "r_from": 3.0, "r_to": 16.5, "persistence": 13.5}, "n_points": 625}, "energetics": {"E_kit": 75.5, "E_peptide": 12.0, "E_water": 0.0, "waters": 4, "dE_gasphase_kcal": -63.5, "note": "gas-phase MMFF94 \u0394E for kit -> peptide + 4 H2O; in bulk water the condensation is disfavoured (the prebiotic water paradox)."}}}</script>
@@ -97,7 +97,7 @@ footer{text-align:center;margin-top:30px;color:var(--txt-dim);font-size:11px}
 'use strict';
 const D=JSON.parse(document.getElementById('data').textContent);
 const $=id=>document.getElementById(id);
-const SIG={author:'Etienne Lacoche', role:'Researcher',email:'etienne.lacoche@pm.me',site:'https://www.asignin.space'};
+const SIG={author:'Etienne Lacoche', role:'Researcher',email:'etienne.lacoche@pm.me',site:'https://electr0sm0g.github.io'};
 function fit(cv,h){const w=cv.parentElement.clientWidth-2,dpr=Math.min(devicePixelRatio,2);cv.width=w*dpr;cv.height=h*dpr;cv.style.height=h+'px';const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);return{c,w,h};}
 
 /* ---- A: information ladder ---- */

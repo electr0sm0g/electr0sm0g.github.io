@@ -1,16 +1,18 @@
 # A Sign in Space — Decoding a First-Contact Message
 
-An interactive, build-less web exhibit that reconstructs — step by step, with no key and
-only a clock — the decode of a simulated extraterrestrial message. Every page is a
-self-contained HTML instrument; every headline number is **re-derived live from the raw
-transmitted bytes** (`binaire.bin`) in your browser, not hard-coded.
+An interactive, build-less web exhibit that reconstructs, step by step, the decode of a
+simulated extraterrestrial message, and what a blind decoder can and cannot recover from it.
+Every page is a self-contained HTML instrument. The core checks (conservation, the 6625-step
+round trip, the component census, the header rule, the footer count) are **recomputed live
+from the raw transmitted bytes** (`binaire.bin`) in your browser; the curves and tables are
+drawn from data embedded in the pages, computed offline from the same bytes.
 
-> **The story in one line:** a 65 536-bit transmission is not a bitmap but the seed of a
-> reversible cellular automaton; run it exactly 6625 steps and the scrambled field condenses
-> into five amino-acid constitution graphs plus six points — a molecular *kit* and its
+> **The story in one line:** the 65 536-bit body of the transmission is not a bitmap but the
+> seed of a reversible cellular automaton; run it exactly 6625 steps and the scrambled field
+> condenses into five amino-acid constitution graphs plus six points — a molecular *kit* and its
 > assembly topology — recovered by a receiver who only had to find the right generation.
 
-*Etienne Lacoche · Researcher · etienne.lacoche@pm.me · https://www.asignin.space*
+*Etienne Lacoche · Researcher · etienne.lacoche@pm.me · https://electr0sm0g.github.io*
 
 ---
 
@@ -29,15 +31,19 @@ transmitted bytes** (`binaire.bin`) in your browser, not hard-coded.
 
 ## 1. Scientific premise
 
-"A Sign in Space" (Daniela de Paulis, SETI Institute artist-in-residence with ESA/INAF/GBO,
-2023): on 24 May 2023 the ExoMars Trace Gas Orbiter transmitted a simulated ET message toward
-Earth. This exhibit is a **blind-decoder** account — what a receiver with no key, only a
-clock, can and cannot recover. The narrative arc, told across the pages:
+"A Sign in Space" ([asignin.space](https://www.asignin.space)), a project by Daniela de Paulis,
+SETI Institute artist-in-residence, with ESA, INAF and the Green Bank Observatory; the message was
+composed by de Paulis with Giacomo Miceli and Roy Smits. On 24 May 2023 the ExoMars Trace Gas
+Orbiter transmitted it toward Earth as a simulated ET message. This exhibit is a
+**blind-decoder** account — what a receiver with no key can and cannot recover (the footer states
+the number of generations; a compression clock also finds it without the footer). The narrative
+arc, told across the pages:
 
-1. **Framing is self-signalling.** 65 536 = 2¹⁶ has no semiprime factorisation → "not a direct
-   bitmap" (unlike Arecibo's 1679 = 23 × 73). A 10-byte header is a *worked example of the
-   rule* — four successive 4×4 Margolus states; the footer encodes the iteration count in
-   run-lengths (5 · 5 · 5 · 53 = 6625).
+1. **Framing is self-signalling.** The body is 65 536 = 2¹⁶ = 256 × 256 bits, the obvious square
+   (where Arecibo's 1679 = 23 × 73 left only one possible frame), but read directly it is
+   scattered noise: not a direct bitmap. A 10-byte header is a *worked example of the rule* —
+   four successive 4×4 Margolus states; the footer encodes the iteration count in run-lengths
+   (5 · 5 · 5 · 53 = 6625).
 2. **The blind clock.** A compression / minimum-description-length proxy has a global minimum
    at **generation 6625** — where the scrambled field is most structured.
 3. **The image resolves.** 625 active pixels condense into five compact clusters + six points;
@@ -54,7 +60,8 @@ clock, can and cannot recover. The narrative arc, told across the pages:
 8. **The Ozma problem.** The constitution alone leaves 6 stereocenters → 2⁶ = 64 stereoisomers;
    twelve bent bond marks fix five of the six bits (64 → 2, a mirror pair). The last bit, which
    mirror image, has no channel in a flat picture.
-9. **Robustness & limits.** Noise curves, a decodability phase transition, the information ladder.
+9. **Robustness & limits.** Noise curves, blind decodability vs target complexity, the
+   information ladder.
 
 ---
 
@@ -68,15 +75,18 @@ No build step, no dependencies to install. Two ways to run:
 python3 -m http.server 8787
 # then open http://localhost:8787/index.html
 ```
-A local server is required (not `file://`) because pages read `binaire.bin` and
-`apid_viz_data.json`, and browsers block `fetch`/XHR under the `file://` scheme.
+A local server is the reliable way to run it, since browsers restrict pages opened from
+`file://`. The pages embed their data (the message and the telemetry session, as base64) and
+fetch a single file: the stereo page reads the served `binaire.bin` to check it against its
+embedded copy, a check it skips under `file://`.
 
 **On the web** — the site is a static bundle; see [§8 Publishing](#8-publishing) for GitHub
 Pages. Start at `index.html`; every tool opens from its "Explore every step in 3D" cards
 (each opens in a **new tab**).
 
-Browser: any modern Chromium/Firefox/Safari. Three.js r128 is loaded from a CDN. Pages honour
-`prefers-reduced-motion`.
+Browser: any modern Chromium/Firefox/Safari. Three.js r128 is loaded from a CDN. The home page,
+the stereo page and the two space-time pages (`margolus-*.html`) honour
+`prefers-reduced-motion`; the other 3D pages keep their motion.
 
 ---
 
@@ -91,9 +101,10 @@ with inline figures at each step and a live **Verified** panel.
   with CPK colours, van-der-Waals-proportional radii, **all 52 hydrogens shown**, and **double
   bonds drawn as double rods** (the 6 carbonyls).
 - **Inline figures:** blind-clock curve, census histogram, zero-water staircase, noise curves.
-- **Verified panel:** six cards recomputed in your browser (conservation + SHA-256 round-trip,
-  8-connected census, header rule, footer count) plus two Monte-Carlo results (blind-clock null,
-  closed-loop 5/5 pixel→SMILES). See [§6](#6-live-re-derivation--provenance).
+- **Verified panel:** six cards. Four are recomputed in your browser: conservation and the round
+  trip (6625 steps forward and back, the body's SHA-256 compared), the 8-connected census, the
+  header rule, the footer count. Two cite offline results: the blind-clock Monte-Carlo null and
+  the closed-loop 5/5 pixel → SMILES check. See [§6](#6-live-re-derivation--provenance).
 - **Launch cards** open each tool in a new tab.
 
 ### `asis-kit-3d.html` — the 5-monomer kit in 3D
@@ -116,27 +127,30 @@ segments are bent, two on each of the six stereocenters and nowhere else.
 
 ### `asis-assembly-lab.html` — the assembly laboratory
 Atom-exact census across assembly states: **Kit (5 free monomers)**, **Linear pentapeptide**,
-**Cyclic pentapeptide**, and partial fragments — each with its C/N/O/H/heavy counts, so you can
-watch condensation move the composition off the kit.
+**Cyclic pentapeptide**, and partial assemblies (1 or 2 bonds) — each with its C/N/O/H/heavy
+counts, so you can watch condensation move the composition off the kit.
 - **Controls:** Kit / Linear / Cyclic toggles, Clear, an ostensive sandbox.
 - **Exports:** PNG, **MOL/SDF**, **STL** (3D-printable mesh).
 
 ### `asis-designer.html` — the message design studio
 Inverse anti-cryptography: **draw a target**, choose a rule/depth, and get a real transmittable
-`.bin` that is self-signalling and **blindly decodable**: a blind compression clock (a coarse scan,
-then every generation around its lowest point) lands exactly on your chosen depth, and the cold
-reconstruction is verified. The footer gives the depth exactly (product of its run lengths).
-- **Controls:** drawing canvas, grid size (32–768), dithering (Bayer4/Bayer8/Floyd–Steinberg/
+`.bin` that is self-signalling. The footer gives the depth exactly (product of its run lengths),
+and the cold reconstruction is verified. The page also tests whether the message is **blindly
+decodable**: a blind compression clock (a coarse scan, then every generation around its lowest
+point) either lands exactly on your chosen depth, lands close to it, or misses — the verdict says
+which (the filled-disc preset is found exactly only at shallow depths such as 120).
+- **Controls:** drawing canvas, grid size (64–4096), dithering (Bayer4/Bayer8/Floyd–Steinberg/
   Atkinson/Otsu), rule picker, **Encode & verify ▸**, condensation-timeline replay.
 - **Exports:** `.bin` (transmittable), PNG, JSON (with provenance), animated **GIF**, **WebM**
-  video, **ZIP** of frame `.bin`s. Hands off to a real-time viewer.
+  video, **ZIP** of frame `.bin`s. The hand-off to a standalone full-screen viewer is switched
+  off: that page (`asis-webgpu.html`) is not in this repository.
 
 ### `asis-analysis.html` — clock · cone · noise · proofs
 Tabbed analysis dashboard.
 - **Clock:** compressed-size curve over 20 000 generations with the minimum at 6625.
 - **Cone:** the space-time cone of CA slices condensing to the amber t = 6625 floor.
 - **Noise:** robustness curves (components / size-alphabet / heavy-atom mass vs bit-flip rate).
-- **Proofs:** six live/Monte-Carlo verification cards (same set as the index).
+- **Proofs:** the same six cards as the index (four recomputed live, two cited offline).
 
 ### `asis-frontiers.html` — the information ladder
 Static plots: (A) the **information ladder** — what the atom census leaves open, in bits (which
@@ -156,19 +170,19 @@ raw packet log.
 - **Views:** packet timeline, memory-dump choreography (addresses climb 0 → 8212 =
   `binaire.bin`), telecommand acks, an interactive attitude/quaternion reconstruction (drag to
   orbit, sun-lit panels, boresight trail), and the memory map.
-- **Exports:** `.bin`, CSV.
+- **Exports:** none; the decoded session is in `apid_viz_data.json`.
 
 ### `margolus-3d-binaire-6625.html` — the real space-time volume
 A three.js point-cloud of the **real** `binaire.bin` evolving as a 2D + t volume, the 625
 conserved particles condensing into the image at t = 6625.
-- **Controls (FR):** Lecture/Pause, Un pas (single step), t = 0 reset, → t = 6625 jump,
-  Réglages; orbit / zoom / scrub.
+- **Controls:** Play/Pause, One step, t = 0 reset, → t = 6625 jump; history and speed sliders
+  under Settings; orbit / zoom.
 
 ### `margolus-2d-t-extrusion-3d.html` — the automaton sandbox
-A block-automaton explorer (selectable rule / grid / seed / sampling) shown as a 2D + t
-extrusion point cloud. The original engine behind the decode. *(Not linked from the index hub,
-but fully functional.)*
-- **Controls (FR):** Pause, Un pas, Réinitialiser, Réglages.
+A block-automaton explorer shown as a 2D + t extrusion point cloud: the decode's single-rotation
+rule or Critters, on random seeds, with selectable grid, density and sampling. *(Not linked from
+the index hub, but fully functional.)*
+- **Controls:** Play/Pause, One step, Reset, Settings.
 
 ---
 
@@ -187,6 +201,8 @@ Reused across pages — do not reinvent.
 **Data assets**
 - `binaire.bin` — 8212 bytes. The 8192 central bytes are the real 256×256 message (MSB-first);
   the 10-byte header + 10-byte footer are the self-signalling frame. **The ground truth.**
+  SHA-256 of the file `3239ac27…7c589984`; of the 8192-byte body `2efe68c4…5a149034` (the hash
+  the round-trip cards compare).
 - `apid_viz_data.json` — the decoded TGO telemetry session for `asis-apid.html`.
 - `image_decodee_t6625.png` — the decoded bit-plane image at generation 6625.
 - `asis-references.json` — machine-readable citation export: 5 monomers, 23 references,
@@ -196,16 +212,18 @@ Reused across pages — do not reinvent.
 
 ## 5. The verified science
 
-Every number below was independently re-derived from `binaire.bin` this project and is
-recomputed live in-browser (see [§6](#6-live-re-derivation--provenance)).
+Every number below was independently re-derived from `binaire.bin` for this project; the
+conservation, the round trip, the census, the header and the footer are also recomputed live in
+the browser (see [§6](#6-live-re-derivation--provenance)).
 
 **The cellular automaton**
 - **Rule:** reversible Margolus block automaton, single-rotation clockwise; block offset flips
   each step (`off = generation & 1`); a 2×2 block rotates iff its active-pixel count is exactly 1.
 - **Grid:** 256 × 256, toroidal. **Target generation:** 6625.
 - **Conservation:** 625 active pixels, conserved at every generation.
-- **Reversibility:** forward 6625 then backward 6625 returns the seed **bit-for-bit**
-  (SHA-256 round-trip verified).
+- **Reversibility:** forward 6625 then backward 6625 (the same blocks, rotated counter-clockwise)
+  returns the seed **bit-for-bit**; the pages redo this round trip on every visit and compare the
+  body's SHA-256 before and after.
 
 **The header & footer (self-signalling frame)**
 - Header = `ff ff 06 90 28 41 44 88 44 88`: `ff ff` fiducial + four 16-bit words that are four
@@ -274,14 +292,20 @@ reference for 5/5 monomers**, and RDKit canonical SMILES match the reference **5
 
 ## 6. Live re-derivation & provenance
 
-The claims above are not asserted from a data file — they are **recomputed in your browser** by
-`asis-proofs.js`, which embeds the raw bytes and the exact stepper. The **Verified** section on
-`index.html` and the **Proofs** tab on `asis-analysis.html` show six cards:
+Five of the claims above are **recomputed in your browser** by `asis-proofs.js`, which embeds the
+raw bytes, the exact stepper and its inverse. The **Verified** section on `index.html` and the
+**Proofs** tab on `asis-analysis.html` show six cards:
 
-- **LIVE** (recomputed on page load): conservation + SHA-256 round-trip; 8-connected census;
-  header-rule check (four 4×4 states); footer run-length product = 6625.
-- **MC** (saved Monte-Carlo results, method + counts stated): blind-clock null (P < 0.017);
-  closed-loop pixel → SMILES validation (5/5).
+- **LIVE** (recomputed on page load): conservation, and the round trip — 6625 steps forward, then
+  6625 steps of the inverse rule, compared with the seed bit for bit and through the SHA-256 of
+  the 8192-byte body; 8-connected census; header-rule check (four 4×4 states); footer run-length
+  product = 6625.
+- **OFFLINE** (saved results, method + counts stated): the blind-clock Monte-Carlo null
+  (P < 0.017); the closed-loop pixel → SMILES validation (5/5, a deterministic RDKit check).
+
+The other figures (clock curve, cone, noise curves, tables) are drawn from data embedded in the
+pages, computed offline from the same bytes. The stereo page recomputes its whole analysis from
+the bytes in the browser (`asis-stereo.js`).
 
 Exports across the site embed provenance (author, ISO timestamp, source) into SDF/JSON/SVG so a
 downloaded artifact carries its own attribution.
@@ -300,7 +324,16 @@ downloaded artifact carries its own attribution.
   
 ---
 
-## 8. Repository layout
+## 8. Publishing
+
+The site is a static bundle served by GitHub Pages from the root of the `main` branch of
+`electr0sm0g/electr0sm0g.github.io`, at https://electr0sm0g.github.io. There is no build step: a
+push to `main` redeploys it. Keep every file at the repository root, since the pages load the
+shared scripts by relative path.
+
+---
+
+## 9. Repository layout
 
 ```
 index.html                        Narrative hub + 3D molecular stage + Verified panel
@@ -311,7 +344,7 @@ asis-designer.html                Message design studio (.bin/PNG/JSON/GIF/WebM/
 asis-analysis.html                Clock · cone · noise · proofs (tabbed)
 asis-frontiers.html               Information ladder plots (PNG)
 asis-zero-water.html              Zero-water fixed-point figure (PNG/SVG)
-asis-apid.html                    TGO telemetry: every APID decoded (.bin/CSV)
+asis-apid.html                    TGO telemetry: every APID decoded
 margolus-3d-binaire-6625.html     Real bit-plane space-time point cloud
 margolus-2d-t-extrusion-3d.html   Block-automaton sandbox (2D+t extrusion)
 
@@ -325,8 +358,10 @@ asis-references.json             Machine-readable citation export
 binaire.bin                       The transmitted message (8212 bytes) — ground truth
 apid_viz_data.json               Decoded TGO telemetry session
 image_decodee_t6625.png          The decoded image at generation 6625
-
+LICENSE                           Apache License 2.0
 ```
+
+The code is released under the Apache License 2.0 (see `LICENSE`).
 
 ---
 

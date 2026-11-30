@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Margolus 2D+t — extrusion espace-temps</title>
+<title>Margolus 2D+t — space-time extrusion</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Michroma&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
 :root{
@@ -111,21 +111,21 @@ button:focus-visible, select:focus-visible, input:focus-visible, #gear:focus-vis
 
 <header>
   <h1>MARGOLUS <span class="t">2D+t</span></h1>
-  <div class="sub">Automate par blocs 2×2 — chaque génération devient une tranche du volume</div>
+  <div class="sub">2×2 block automaton — each generation becomes a slice of the volume</div>
 </header>
 
-<button id="gear" aria-label="Afficher ou masquer les réglages">Réglages</button>
+<button id="gear" aria-label="Show or hide the settings">Settings</button>
 
-<aside id="panel" aria-label="Réglages de la simulation">
+<aside id="panel" aria-label="Simulation settings">
   <div class="row">
-    <div class="lbl"><span>Règle</span></div>
+    <div class="lbl"><span>Rule</span></div>
     <select id="rule">
       <option value="single" selected>Single Rotation — conservative</option>
-      <option value="critters">Critters — complément par pas</option>
+      <option value="critters">Critters — complement each step</option>
     </select>
   </div>
   <div class="row">
-    <div class="lbl"><span>Grille N×N</span></div>
+    <div class="lbl"><span>Grid N×N</span></div>
     <select id="gridN">
       <option value="64">64 × 64</option>
       <option value="128" selected>128 × 128</option>
@@ -133,55 +133,55 @@ button:focus-visible, select:focus-visible, input:focus-visible, #gear:focus-vis
     </select>
   </div>
   <div class="row">
-    <div class="lbl"><span>Motif initial</span></div>
+    <div class="lbl"><span>Initial pattern</span></div>
     <select id="pattern">
-      <option value="central" selected>Bloc central aléatoire</option>
-      <option value="uniform">Uniforme aléatoire</option>
+      <option value="central" selected>Random central block</option>
+      <option value="uniform">Uniform random</option>
     </select>
   </div>
   <div class="row">
-    <div class="lbl"><span>Densité initiale</span><span class="val" id="densityVal">30 %</span></div>
+    <div class="lbl"><span>Initial density</span><span class="val" id="densityVal">30 %</span></div>
     <input type="range" id="density" min="5" max="60" step="1" value="30">
   </div>
   <hr>
   <div class="row">
-    <div class="lbl"><span>Historique · tranches</span><span class="val" id="histVal">128</span></div>
+    <div class="lbl"><span>History · slices</span><span class="val" id="histVal">128</span></div>
     <input type="range" id="hist" min="32" max="256" step="32" value="128">
   </div>
   <div class="row">
-    <div class="lbl"><span>Échantillonnage</span></div>
+    <div class="lbl"><span>Sampling</span></div>
     <select id="every">
-      <option value="1" selected>1 tranche par pas</option>
-      <option value="2">1 tranche par cycle (2 pas)</option>
+      <option value="1" selected>1 slice per step</option>
+      <option value="2">1 slice per cycle (2 steps)</option>
     </select>
   </div>
   <div class="row chk off" id="compRow">
     <input type="checkbox" id="comp" checked disabled>
-    <label for="comp">Compenser l'inversion (Critters)</label>
+    <label for="comp">Compensate the inversion (Critters)</label>
   </div>
   <div class="row">
-    <div class="lbl"><span>Vitesse</span><span class="val" id="speedVal">30 pas/s</span></div>
+    <div class="lbl"><span>Speed</span><span class="val" id="speedVal">30 steps/s</span></div>
     <input type="range" id="speed" min="1" max="120" step="1" value="30">
   </div>
   <div class="btns">
     <button id="play">Pause</button>
-    <button id="stepBtn">Un pas</button>
-    <button id="resetBtn">Réinitialiser</button>
+    <button id="stepBtn">One step</button>
+    <button id="resetBtn">Reset</button>
   </div>
 </aside>
 
 <div id="stats" aria-live="off">
   <div class="srow"><span class="sk">t</span><span class="sv" id="sT">0</span></div>
   <div class="srow"><span class="sk">population</span><span class="sv" id="sPop">0</span></div>
-  <div class="srow"><span class="sk">quantité conservée</span><span class="sv cons" id="sCons">0</span></div>
-  <div class="srow"><span class="sk">points affichés</span><span class="sv" id="sPts">0</span></div>
-  <div id="sampled">tranches denses sous-échantillonnées</div>
+  <div class="srow"><span class="sk">conserved quantity</span><span class="sv cons" id="sCons">0</span></div>
+  <div class="srow"><span class="sk">points shown</span><span class="sv" id="sPts">0</span></div>
+  <div id="sampled">dense slices subsampled</div>
 </div>
 
 <div id="help">
-  glisser : orbite &nbsp;·&nbsp; molette / pincer : zoom<br>
-  axe vertical : temps &nbsp;—&nbsp; sommet = présent<br>
-  espace : lecture / pause
+  drag: orbit &nbsp;·&nbsp; wheel / pinch: zoom<br>
+  vertical axis: time &nbsp;—&nbsp; top = present<br>
+  space: play / pause
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -189,13 +189,13 @@ button:focus-visible, select:focus-visible, input:focus-visible, #gear:focus-vis
 <script id="app">
 'use strict';
 
-/* ================= Simulation — cœur vérifié =================
-   Voisinage de Margolus : partition en blocs 2×2, décalage (0,0) aux pas
-   pairs, (1,1) aux pas impairs, bords périodiques (tore).
-   Single Rotation : si exactement 1 cellule vivante dans le bloc,
-   rotation 90° horaire ; sinon identité. Bijectif, population conservée.
-   Critters : s=2 identité ; s∈{0,1,4} complément ; s=3 complément + 180°.
-   Pour tout bloc, vivants_après = 4−s, donc pop(t+1) = N²−pop(t).       */
+/* ================= Simulation — the checked core =================
+   Margolus neighbourhood: 2×2 block partition, offset (0,0) on even
+   steps, (1,1) on odd steps, periodic edges (torus).
+   Single rotation: if exactly 1 cell in the block is alive,
+   rotate 90° clockwise; otherwise identity. Bijective, population conserved.
+   Critters: s=2 identity; s∈{0,1,4} complement; s=3 complement + 180°.
+   For every block, alive_after = 4−s, so pop(t+1) = N²−pop(t).          */
 
 function stepM(g, N, t, rule){
   const off = t & 1;
@@ -216,7 +216,7 @@ function stepM(g, N, t, rule){
   }
 }
 
-/* ================= État ================= */
+/* ================= State ================= */
 let N = 128, K = 128;
 let rule = 'single', pattern = 'central';
 let density = 0.30, recordEvery = 1, compensate = true;
@@ -239,14 +239,14 @@ function initGrid(){
 }
 function popCount(g){ let p = 0; for(let i = 0; i < g.length; i++) p += g[i]; return p; }
 
-/* ================= Scène 3D ================= */
+/* ================= 3D scene ================= */
 let scene, camera, renderer, sliceGroup, frameLines = null;
-let slices = [];          // { points, count, sampled } — index 0 = plus ancien
+let slices = [];          // { points, count, sampled } — index 0 = oldest
 let displayPts = 0, anySampled = false;
 
-const C_NEW = [1.000, 0.784, 0.341];  // ambre  — présent
-const C_MID = [0.322, 0.714, 0.910];  // cyan   — passé proche
-const C_OLD = [0.150, 0.210, 0.450];  // indigo — passé lointain
+const C_NEW = [1.000, 0.784, 0.341];  // amber  — present
+const C_MID = [0.322, 0.714, 0.910];  // cyan   — recent past
+const C_OLD = [0.150, 0.210, 0.450];  // indigo — distant past
 function ageColor(a, out){
   let f, A, B;
   if(a < 0.5){ f = a/0.5;       A = C_NEW; B = C_MID; }
@@ -356,7 +356,7 @@ function clearSlices(){
   slices = []; displayPts = 0; anySampled = false;
 }
 
-/* ================= Caméra orbitale ================= */
+/* ================= Orbit camera ================= */
 let theta = 0.65, phi = 1.05, radius = 220;
 const target = new THREE.Vector3(0, 0, 0);
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -463,7 +463,7 @@ function animate(now){
 function reset(){
   clearSlices();
   initGrid();
-  pushSlice();          // tranche t = 0
+  pushSlice();          // slice t = 0
   rebuildFrame();
   fitCamera();
   statsDirty = true;
@@ -504,7 +504,7 @@ function bindUI(){
   $('comp').addEventListener('change', e => { compensate = e.target.checked; });
   $('speed').addEventListener('input', e => {
     speed = parseInt(e.target.value, 10);
-    $('speedVal').textContent = speed + ' pas/s';
+    $('speedVal').textContent = speed + ' steps/s';
   });
 
   $('play').addEventListener('click', togglePlay);
@@ -529,21 +529,21 @@ function bindUI(){
 }
 function togglePlay(){
   running = !running;
-  $('play').textContent = running ? 'Pause' : 'Lecture';
+  $('play').textContent = running ? 'Pause' : 'Play';
 }
 
-/* ================= Démarrage ================= */
+/* ================= Start ================= */
 buildScene();
 bindOrbit(renderer.domElement);
 bindUI();
 if(matchMedia('(prefers-reduced-motion: reduce)').matches){
   running = false;
-  $('play').textContent = 'Lecture';
+  $('play').textContent = 'Play';
 }
 reset();
 refreshStats();
 requestAnimationFrame(t => { last = t; animate(t); });
 </script>
-<div style="position:fixed; left:50%; bottom:10px; transform:translateX(-50%); z-index:8; font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:#aeb9d4; text-align:center; pointer-events:auto; background:rgba(6,9,19,.55); padding:3px 12px; border-radius:8px; border:1px solid rgba(255,200,87,.18)"><b style="color:#ffc857">Etienne Lacoche</b> · Researcher · &lt;etienne.lacoche@pm.me&gt; · <a href="https://www.asignin.space" style="color:#52b6e8;text-decoration:none">asignin.space</a></div>
+<div style="position:fixed; left:50%; bottom:10px; transform:translateX(-50%); z-index:8; font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:#aeb9d4; text-align:center; pointer-events:auto; background:rgba(6,9,19,.55); padding:3px 12px; border-radius:8px; border:1px solid rgba(255,200,87,.18)"><b style="color:#ffc857">Etienne Lacoche</b> · Researcher · &lt;etienne.lacoche@pm.me&gt; · <a href="https://electr0sm0g.github.io/" style="color:#52b6e8;text-decoration:none">electr0sm0g.github.io</a></div>
 </body>
 </html>

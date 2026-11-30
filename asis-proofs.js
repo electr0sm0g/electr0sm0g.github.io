@@ -1,7 +1,9 @@
 /* asis-proofs.js — live re-derivation of the verified ASIS decode results.
-   Everything computable in-browser is recomputed from the embedded binaire.bin here;
-   the two Monte-Carlo proofs (blind-clock null, closed-loop SMILES) are cited from their
-   saved manifests (see data-* provenance). No external deps. House palette.        */
+   Recomputed here from the embedded binaire.bin: conservation, the round trip (6625 steps
+   forward, then 6625 steps of the inverse rule back to the seed, compared bit for bit), the
+   component census, the header rule and the footer count. The two offline results (the
+   blind-clock Monte-Carlo null, the closed-loop pixel → SMILES check) are cited by the pages,
+   not recomputed. No external deps.                                                      */
 (function(global){
   'use strict';
   const N = 256, TSTAR = 6625, POP = 625;
@@ -28,7 +30,23 @@
       if(a+b+c+d===1){ g[ia]=c; g[ib]=a; g[ic]=d; g[id]=b; }
     }
   }
+  // ---- its exact inverse: same block partition, counter-clockwise rotation ----
+  function stepInv(g,t){
+    const off=t&1;
+    for(let by=0;by<N;by+=2) for(let bx=0;bx<N;bx+=2){
+      const y0=(by+off)%N,x0=(bx+off)%N,y1=(y0+1)%N,x1=(x0+1)%N;
+      const ia=y0*N+x0,ib=y0*N+x1,ic=y1*N+x0,id=y1*N+x1;
+      const a=g[ia],b=g[ib],c=g[ic],d=g[id];
+      if(a+b+c+d===1){ g[ia]=b; g[ib]=d; g[ic]=a; g[id]=c; }
+    }
+  }
   function popcount(g){ let s=0; for(let i=0;i<g.length;i++) s+=g[i]; return s; }
+  // ---- repack a bit field into bytes, MSB-first (the layout of the message body) ----
+  function pack(g){
+    const out=new Uint8Array(g.length>>3);
+    for(let i=0;i<out.length;i++){ let b=0; for(let k=0;k<8;k++) b=(b<<1)|g[i*8+k]; out[i]=b; }
+    return out;
+  }
 
   // ---- 8-connected component census ----
   function census(g){
@@ -85,28 +103,35 @@
   }
 
   // ---- full live derivation (async so the UI can show progress) ----
+  // 6625 generations forward (census at the end), then 6625 inverse steps back to the seed.
   function derive(onProgress){
     return new Promise(resolve=>{
       const {raw,msg}=payload(); const seed=unpack(msg);
       const seedPop=popcount(seed);
       const hp=headerProof(raw), fp=footerProof(raw);
-      // evolve to 6625 in chunks, reporting progress
-      const g=seed.slice(); let t=0;
-      function chunk(){
+      const g=seed.slice(); let t=0, finalPop=0, cen=null;
+      const report=done=>{ if(onProgress) onProgress(done/(2*TSTAR)); };
+      function forward(){
         const end=Math.min(t+500,TSTAR);
         for(;t<end;t++) stepM(g,t);
-        if(onProgress) onProgress(t/TSTAR);
-        if(t<TSTAR){ setTimeout(chunk,0); }
-        else {
-          const finalPop=popcount(g);
-          const cen=census(g);
-          resolve({ seedPop, finalPop, conserved:seedPop===finalPop&&finalPop===POP,
-                    census:cen, header:hp, footer:fp });
-        }
+        report(t);
+        if(t<TSTAR){ setTimeout(forward,0); return; }
+        finalPop=popcount(g); cen=census(g);
+        setTimeout(backward,0);
       }
-      setTimeout(chunk,0);
+      function backward(){
+        const end=Math.max(t-500,0);
+        while(t>end){ t--; stepInv(g,t); }
+        report(2*TSTAR-t);
+        if(t>0){ setTimeout(backward,0); return; }
+        let diff=0; for(let i=0;i<g.length;i++) if(g[i]!==seed[i]) diff++;
+        resolve({ seedPop, finalPop, conserved:seedPop===finalPop&&finalPop===POP,
+                  census:cen, header:hp, footer:fp,
+                  roundTrip:{ ok:diff===0, diff, steps:TSTAR, bits:g.length, back:pack(g) } });
+      }
+      setTimeout(forward,0);
     });
   }
 
-  global.ASISProofs = { derive, payload, census, TSTAR, POP, N };
+  global.ASISProofs = { derive, payload, census, pack, TSTAR, POP, N };
 })(window);
