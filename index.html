@@ -159,7 +159,7 @@ footer .sig{font-family:'IBM Plex Mono',monospace;color:var(--txt);margin-top:8p
     <p class="lead">The body evolves under a reversible <b>Margolus block automaton</b> (single-rotation rule, active-pixel count conserved, exactly invertible). A receiver has no key — only a clock. A minimum-description-length / compression proxy has a <b>unique global minimum</b> at exactly generation 6625: that is where the scrambled field condenses into its most structured, most compressible state.</p>
     <div class="viz"><canvas id="clockCanvas" height="230"></canvas>
       <div class="row" style="justify-content:space-between;margin-top:6px">
-        <span class="mono dim" style="font-size:11px">compressed size over 20 000 generations</span>
+        <span class="mono dim" style="font-size:11px">zlib-compressed size over 20 000 generations</span>
         <span class="mono amber" style="font-size:12px" id="clockTip">min 611 B @ 6625</span>
       </div>
     </div>
@@ -244,7 +244,7 @@ footer .sig{font-family:'IBM Plex Mono',monospace;color:var(--txt);margin-top:8p
   <div class="panel">
     <div class="kicker">Step 9 · process, in space and time</div>
     <h2>It self-organises <span class="amber">late</span></h2>
-    <p class="lead">The message is meant to be seen in motion. Matter stays dispersed for most of the run and resolves only late: heavy-atom mass rises 66 → 282 px, with <b>50 %</b> of aggregation by generation 5886 and <b>90 %</b> by 6588 — 60 % in the final 625 generations. Stacked by time, the field becomes a space–time cone.</p>
+    <p class="lead">The message is meant to be seen in motion. Matter stays dispersed for most of the run and resolves only late: heavy-atom mass (pixels in blobs of 6 to 8 px) stays near its starting 57 px until about generation 6000, first passes half of its rise at generation <b>6377</b> and reaches <b>282 px</b> only at <b>6625</b>: about 80 % of the rise comes in the final 625 generations. Stacked by time, the field becomes a space–time cone.</p>
     <div class="launch" id="launch-cone"></div>
   </div>
 </section>
@@ -253,7 +253,7 @@ footer .sig{font-family:'IBM Plex Mono',monospace;color:var(--txt);margin-top:8p
   <div class="panel">
     <div class="kicker">Step 10 · error-hardening</div>
     <h2>Scramble depth is the <span class="amber">lever</span></h2>
-    <p class="lead">The message has <b>no error correction</b>: a single bit-flip at generation 0 propagates through 6625 reversible steps and destroys the reconstruction. Because amplification grows with step count, decoding the same target at a <b>depth of 100</b> instead of 6625 keeps composition recovery near 100 % where the original collapses. The lever is the scramble depth — a constructive redesign, not any single number.</p>
+    <p class="lead">The message has <b>no error correction</b>: a single bit-flip at generation 0 propagates through 6625 reversible steps and costs on average a quarter of the heavy atoms (76 % recovered over 40 trials); eight flips leave 27 %. Because amplification grows with step count, decoding the same target at a <b>depth of 100</b> instead of 6625 keeps composition recovery above 95 % where the original degrades fast. The lever is the scramble depth — a constructive redesign, not any single number.</p>
     <div class="viz"><canvas id="noiseCanvas" height="230"></canvas>
       <div class="mono dim" style="font-size:11px;text-align:center;margin-top:4px"><span class="green">● depth 100 (hardened)</span> &nbsp; <span class="rose">● depth 6625 (original)</span></div>
     </div>
@@ -265,7 +265,7 @@ footer .sig{font-family:'IBM Plex Mono',monospace;color:var(--txt);margin-top:8p
   <div class="panel" style="border-color:var(--amber)">
     <div class="kicker">Step 11 · the central result</div>
     <h2>What a blind decoder <span class="amber">can and cannot</span> recover</h2>
-    <p class="lead">The reconstruction of the pixel pattern is <b>exact and machine-verified</b> (a SHA-256 round-trip). Its reading as chemistry is inferred, and its resolution is bounded. A key limit, made precise here: the atom census <span class="mono">(5 comp, 42 heavy, 12 O, 52 H)</span> settles <b>kit-vs-chain</b> — but it is a <b>coarse invariant</b>. It does <b>not</b> pin which five monomers: mAsp and glutamate share the formula C₅H₉NO₄, and about <b>50 000</b> five-monomer sets sum to the same aggregate.</p>
+    <p class="lead">The reconstruction of the pixel pattern is <b>exact and machine-verified</b> (a SHA-256 round-trip). Its reading as chemistry is inferred, and its resolution is bounded. A key limit, made precise here: the atom census <span class="mono">(5 comp, 42 heavy, 12 O, 52 H)</span> settles <b>kit-vs-chain</b> — but it is a <b>coarse invariant</b>. It does <b>not</b> pin which five monomers: mAsp and glutamate share the formula C₅H₉NO₄, and <b>25 856</b> combinations of five amino-acid-like formulae (C ≤ 12, 1 to 3 rings or double bonds, repeats allowed) sum to the same aggregate, each formula standing for several isomers.</p>
     <p class="lead">The specific identities are recovered from a <b>finer</b> channel — the explicitly drawn bond graph — not from the census. This is the message's own lesson: composition is cheap to read, constitution costs more bits, and absolute configuration (handedness) is unencodable in the plane. A blind decoder recovers exactly as much as the medium was designed to carry.</p>
   </div>
 </section>
@@ -304,7 +304,7 @@ footer .sig{font-family:'IBM Plex Mono',monospace;color:var(--txt);margin-top:8p
     Community decode: K. Chaffin & K. Chaffin (2024). ·
     Automaton: N. Margolus, Physica D 10 (1984). ·
     Monomer chemistry &amp; literature: verified against ChEMBL (EMBL-EBI) and PubMed — see the <b>References</b> block below.
-    <br><br>Reproduced independently this session from <span class="mono">binaire.bin</span>: census {1:58, 3:95, 6:24, 7:6, 8:12}, blind-clock minimum 611 B @ 6625, heavy mass 282, noise-robustness curves, and an atom-census degeneracy analysis (≈50 784 monomer sets share C₂₄N₆O₁₂/52 H).
+    <br><br>Reproduced independently this session from <span class="mono">binaire.bin</span>: census {1:58, 3:95, 6:24, 7:6, 8:12}, blind-clock minimum 611 B @ 6625, heavy mass 282, noise-robustness curves, and an atom-census degeneracy analysis (25 856 combinations of five amino-acid-like formulae share C₂₄H₅₂N₆O₁₂).
   </div>
   <div id="refBlock" class="refs" style="margin-top:22px"></div>
 </footer>

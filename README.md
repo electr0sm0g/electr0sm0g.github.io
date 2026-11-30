@@ -259,7 +259,9 @@ reference for 5/5 monomers**, and RDKit canonical SMILES match the reference **5
   px vs 67.8 for the runner-up; six points near pairwise midpoints, p ≈ 0.0014). Best-*supported*,
   not proven certain.
 - **Identity** is fixed by the *drawn bond graph*, not the census: the census alone is a coarse
-  invariant — ≈ 50 784 five-monomer sets share C₂₄N₆O₁₂ / 52 H (~15.6 bits of ambiguity).
+  invariant — 25 856 combinations of five formulae (repeats allowed), taken from the 710
+  amino-acid-like formulae with C 1–12, H ≥ 1, N 1–4, O 2–6 and 1 to 3 rings or double bonds, add
+  up to C₂₄H₅₂N₆O₁₂ (14.7 bits of ambiguity; each formula also stands for several isomers).
 - **The Ozma limit is representational, not bandwidth — and it is one bit, not six.** The
   positional channel holds ~5087 bits; a 2D constitution encodes ~21.5; chirality needs 6 bits.
   The bent marks carry 5 of them (the relative configuration); the sixth, which mirror image, is
