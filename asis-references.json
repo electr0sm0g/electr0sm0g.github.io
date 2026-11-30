@@ -2,7 +2,8 @@
   "provenance": {
     "chemistry": "ChEMBL v34 (EMBL-EBI)",
     "literature": "PubMed",
-    "pulled": "2026-07-08"
+    "pulled": "2026-07-08",
+    "revised": "2026-11-30"
   },
   "monomers": {
     "Abu": {
@@ -12,7 +13,8 @@
       "chembl": {
         "constitution": "CHEMBL55242",
         "L": "CHEMBL1230782",
-        "D": "CHEMBL553426"
+        "D": "CHEMBL553426",
+        "drawn": "CHEMBL1230782"
       },
       "props": {
         "alogp": -0.19,
@@ -26,6 +28,7 @@
       "status": "Meteoritic (Murchison) + spark-discharge · C4 rung of the +CH₂ ladder",
       "refs": [
         "kvenvolden1971",
+        "ring1972",
         "pizzarello2000",
         "schlesinger1983"
       ]
@@ -35,9 +38,10 @@
       "formula": "C5H11NO2",
       "mw": 117.15,
       "chembl": {
-        "constitution": "CHEMBL55612",
+        "constitution": null,
         "L": "CHEMBL55612",
-        "D": "CHEMBL1916081"
+        "D": "CHEMBL1916081",
+        "drawn": "CHEMBL55612"
       },
       "props": {
         "alogp": 0.2,
@@ -51,6 +55,7 @@
       "status": "Meteoritic (Murchison, tentative→confirmed) + spark-discharge · C5 rung",
       "refs": [
         "kvenvolden1971",
+        "ring1972",
         "pizzarello2000",
         "soini2008",
         "apostol1997"
@@ -61,9 +66,10 @@
       "formula": "C6H13NO2",
       "mw": 131.18,
       "chembl": {
-        "constitution": "CHEMBL292439",
+        "constitution": null,
         "L": "CHEMBL292439",
-        "D": null
+        "D": null,
+        "drawn": "CHEMBL292439"
       },
       "props": {
         "alogp": 0.59,
@@ -74,9 +80,10 @@
         "qed": 0.59
       },
       "abiotic": "strong",
-      "status": "α-methyl-norleucine in Murchison; branched-chain byproduct · C6 rung",
+      "status": "Listed as meteoritic + spark-discharge · C6 rung of the +CH₂ ladder",
       "refs": [
-        "pizzarello2000",
+        "georgiou2018",
+        "ring1972",
         "soini2008",
         "biermann2013"
       ]
@@ -86,9 +93,10 @@
       "formula": "C5H9NO4",
       "mw": 147.13,
       "chembl": {
-        "constitution": "CHEMBL76739",
-        "L": "CHEMBL76739",
-        "D": "CHEMBL77388"
+        "constitution": null,
+        "L_threo": "CHEMBL76739",
+        "L_erythro": "CHEMBL77388",
+        "drawn": "CHEMBL77388"
       },
       "props": {
         "alogp": -0.88,
@@ -98,9 +106,11 @@
         "rotb": 3,
         "qed": 0.48
       },
-      "abiotic": "weak",
-      "status": "Not a classic Murchison/Miller product — the (2S,3S) glutamate-mutase metabolite",
+      "abiotic": "listed",
+      "status": "Listed as meteoritic; not a spark-discharge product. Drawn as the erythro isomer — the glutamate-mutase metabolite is L-threo (2S,3S); D-erythro occurs in microcystins",
       "refs": [
+        "georgiou2018",
+        "christiansen2008",
         "wetmore2001",
         "madhavapeddi2001"
       ]
@@ -112,7 +122,8 @@
       "chembl": {
         "constitution": "CHEMBL307931",
         "L": "CHEMBL321357",
-        "D": "CHEMBL102493"
+        "D": "CHEMBL102493",
+        "drawn": "CHEMBL321357"
       },
       "props": {
         "alogp": -1.25,
@@ -122,9 +133,11 @@
         "rotb": 3,
         "qed": 0.43
       },
-      "abiotic": "moderate",
-      "status": "Non-proteinogenic, but best known biologically (cyanobacterial, a BMAA isomer)",
+      "abiotic": "strong",
+      "status": "Meteoritic (Murchison, racemic) + spark-discharge; also made by cyanobacteria (a BMAA isomer)",
       "refs": [
+        "meierhenrich2004",
+        "ring1972",
         "manolidi2019",
         "zhang2020"
       ]
@@ -161,10 +174,25 @@
       "doi": "10.1038/s41598-017-00693-9",
       "pmid": "28377577"
     },
+    "meierhenrich2004": {
+      "cite": "Meierhenrich et al. 2004, PNAS 101:9182",
+      "doi": "10.1073/pnas.0403043101",
+      "pmid": "15194825"
+    },
+    "georgiou2018": {
+      "cite": "Georgiou 2018, Astrobiology 18:1479",
+      "doi": "10.1089/ast.2018.1868",
+      "pmid": "30129781"
+    },
     "elsila2016": {
       "cite": "Elsila et al. 2016, ACS Cent. Sci. 2:370 (review)",
       "doi": "10.1021/acscentsci.6b00074",
       "pmid": "27413780"
+    },
+    "ring1972": {
+      "cite": "Ring, Wolman, Friedmann & Miller 1972, PNAS 69:765",
+      "doi": "10.1073/pnas.69.3.765",
+      "pmid": "4501592"
     },
     "schlesinger1983": {
       "cite": "Schlesinger & Miller 1983, J. Mol. Evol. 19:376",
@@ -221,6 +249,11 @@
       "doi": "10.1016/s1074-5521(01)00081-3",
       "pmid": "11755393"
     },
+    "christiansen2008": {
+      "cite": "Christiansen et al. 2008, J. Nat. Prod. 71:1881",
+      "doi": "10.1021/np800397u",
+      "pmid": "18939865"
+    },
     "frenkelpinter2020": {
       "cite": "Frenkel-Pinter et al. 2020, Chem. Rev. 120:4707 (review)",
       "doi": "10.1021/acs.chemrev.9b00664",
@@ -237,19 +270,21 @@
         "engel1997",
         "pizzarello1991",
         "koga2017",
-        "elsila2016"
+        "meierhenrich2004",
+        "georgiou2018"
       ]
     },
     {
       "title": "Spark-discharge synthesis (Miller–Urey)",
       "ids": [
+        "ring1972",
         "schlesinger1983",
         "miller1986",
         "parker2014"
       ]
     },
     {
-      "title": "The +CH₂ ladder — Abu → Nva → Nle",
+      "title": "Nva and Nle in biology (E. coli misincorporation)",
       "ids": [
         "soini2008",
         "biermann2013",
@@ -257,7 +292,7 @@
       ]
     },
     {
-      "title": "Dab · 2,4-diaminobutyric acid (non-proteinogenic)",
+      "title": "Dab · 2,4-diaminobutyric acid (cyanobacterial)",
       "ids": [
         "manolidi2019",
         "emmons2022",
@@ -265,10 +300,11 @@
       ]
     },
     {
-      "title": "mAsp · 3-methylaspartate (metabolic, not abiotic)",
+      "title": "mAsp · 3-methylaspartate (threo and erythro in biology)",
       "ids": [
         "wetmore2001",
-        "madhavapeddi2001"
+        "madhavapeddi2001",
+        "christiansen2008"
       ]
     },
     {

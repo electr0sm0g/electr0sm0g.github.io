@@ -310,12 +310,12 @@ function renderDesc(){
     rows=[['formula',sub(f)],['MW',d.MW+' g/mol'],['TPSA',d.TPSA+' Å²'],['H-bond donors',d.HBD],['H-bond acceptors',d.HBA],['rotatable bonds',d.RotB]]; }
   let html=rows.map(([k,v])=>`<div class="drow"><span>${k}</span><span class="v">${v}</span></div>`).join('');
   if(state.mode==='kit' && window.ASIS_REFS){
-    html += '<div style="margin-top:10px;border-top:1px solid var(--line-soft);padding-top:8px;font-size:10px;color:var(--txt-dim)">ChEMBL identity · abiotic status (PubMed)</div>';
+    html += '<div style="margin-top:10px;border-top:1px solid var(--line-soft);padding-top:8px;font-size:10px;color:var(--txt-dim)">ChEMBL record of the isomer drawn · origin (PubMed)</div>';
     ['Abu','Nva','Nle','mAsp','Dab'].forEach(code=>{
       const m=ASIS_REFS.monomers[code], lab=ASIS_REFS.abioticLabel[m.abiotic];
       html += `<div style="font-size:10.5px;line-height:1.5;margin-top:6px">`+
               `<b style="color:var(--amber)">${code}</b> `+
-              `<a href="${ASIS_REFS.chemblURL(m.chembl.constitution)}" target="_blank" rel="noopener" style="color:var(--cyan);text-decoration:none">${m.chembl.constitution}</a>`+
+              `<a href="${ASIS_REFS.chemblURL(m.chembl.drawn)}" target="_blank" rel="noopener" title="ChEMBL record of the isomer the drawing gives (community reading)" style="color:var(--cyan);text-decoration:none">${m.chembl.drawn}</a>`+
               `<br><span style="color:${lab.col}">● ${lab.txt}</span>`+
               `<br><span style="color:var(--txt-dim)">${ASIS_REFS.refLink(m.refs[0])}</span></div>`;
     });

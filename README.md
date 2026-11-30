@@ -51,9 +51,9 @@ clock, can and cannot recover. The narrative arc, told across the pages:
    maximum-composition fixed point.
 7. **Six points = assembly topology.** Isolated pixels sit near pairwise midpoints, tracing an
    undirected path Abu–Nva–mAsp–Dab–Nle.
-8. **The Ozma problem.** A 2D constitution fixes the plane but not absolute chirality:
-   6 stereocenters → 2⁶ = 64 stereoisomers, and a reflection-invariant graph has no channel to
-   carry the handedness bits.
+8. **The Ozma problem.** The constitution alone leaves 6 stereocenters → 2⁶ = 64 stereoisomers;
+   twelve bent bond marks fix five of the six bits (64 → 2, a mirror pair). The last bit, which
+   mirror image, has no channel in a flat picture.
 9. **Robustness & limits.** Noise curves, a decodability phase transition, the information ladder.
 
 ---
@@ -188,7 +188,7 @@ Reused across pages — do not reinvent.
   the 10-byte header + 10-byte footer are the self-signalling frame. **The ground truth.**
 - `apid_viz_data.json` — the decoded TGO telemetry session for `asis-apid.html`.
 - `image_decodee_t6625.png` — the decoded bit-plane image at generation 6625.
-- `asis-references.json` — machine-readable citation export: 5 monomers, 19 references,
+- `asis-references.json` — machine-readable citation export: 5 monomers, 23 references,
   6 groups, 3 provenance entries (generated from `asis-refs.js`).
 
 ---
@@ -221,13 +221,16 @@ recomputed live in-browser (see [§6](#6-live-re-derivation--provenance)).
 
 **The five monomers** (ChEMBL identities, MMFF94 geometries)
 
-| Code | Name | Formula | Stereocenters | Abiotic pedigree |
+| Code | Name | Formula | Stereocenters | Origin |
 |---|---|---|---|---|
-| Abu | 2-aminobutyric acid | C₄H₉NO₂ | 1 | strong (meteoritic + spark) |
-| Nva | norvaline | C₅H₁₁NO₂ | 1 | strong (meteoritic + spark) |
-| Nle | norleucine | C₆H₁₃NO₂ | 1 | strong (meteoritic + spark) |
-| mAsp | 3-methylaspartic acid | C₅H₉NO₄ | 2 | weak (glutamate-mutase metabolite) |
-| Dab | 2,4-diaminobutyric acid | C₄H₁₀N₂O₂ | 1 | moderate (non-proteinogenic) |
+| Abu | 2-aminobutyric acid | C₄H₉NO₂ | 1 | meteoritic + spark-discharge |
+| Nva | norvaline | C₅H₁₁NO₂ | 1 | meteoritic + spark-discharge |
+| Nle | norleucine | C₆H₁₃NO₂ | 1 | listed as meteoritic + spark-discharge |
+| mAsp | 3-methylaspartic acid | C₅H₉NO₄ | 2 | listed as meteoritic; not a spark-discharge product. Drawn as the erythro isomer (the glutamate-mutase metabolite is L-threo) |
+| Dab | 2,4-diaminobutyric acid | C₄H₁₀N₂O₂ | 1 | meteoritic (Murchison) + spark-discharge; also cyanobacterial |
+
+Sources: Kvenvolden et al. 1971 and Meierhenrich et al. 2004 (Murchison), Ring et al. 1972
+(spark discharge), Georgiou 2018, Table 1 (meteoritic α-amino acids) — see `asis-refs.js`.
 
 Abu → Nva → Nle is the +CH₂ methylene ladder. **6 stereocenters total → 2⁶ = 64 stereoisomers
 (32 enantiomeric pairs)** for the constitution alone; the drawing narrows this to 2 (below).
@@ -245,7 +248,7 @@ Abu → Nva → Nle is the +CH₂ methylene ladder. **6 stereocenters total → 
   these two; **View the enantiomer** shows the other.
 
 **Closed-loop pixel → structure validation.** Reconstructing each monomer's bond graph from the
-pixel field (37 heavy–heavy edges + 6 carbonyl second-strokes + 52 heteroatom-H bonds = 95
+pixel field (37 heavy–heavy edges + 6 carbonyl second-strokes + 52 bonds to hydrogen = 95
 size-3 segments) yields graphs that are element-labelled **graph-isomorphic to the MMFF94
 reference for 5/5 monomers**, and RDKit canonical SMILES match the reference **5/5**.
 
