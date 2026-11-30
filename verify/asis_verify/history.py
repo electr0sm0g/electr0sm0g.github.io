@@ -1,0 +1,83 @@
+"""What the checker found on its first full run: the statements of the site it contradicted and how each reads
+after the correction. Shown on asis-verify.html (verify_site.py --update-page copies it there) and checked against
+the git history of the site by the claim verify.fixes (checks_verify.py).
+
+Each entry: the claim that failed, the page a visitor sees it on, the file that holds the words, the words before
+(present in BEFORE, gone now), the words after (present in AFTER and now), and what the recomputation showed."""
+
+BEFORE, AFTER = 'cd7703a', '4f7adc1'   # the site the first run read, the commit that made the corrections
+
+RUNS = [
+    {'label': 'First full run', 'date': '2026-11-30', 'site': BEFORE, 'mode': 'online',
+     'claims': 289, 'PASS': 231, 'FAIL': 16, 'WARN': 32, 'INFO': 9, 'SKIP': 1, 'ERROR': 0},
+    {'label': 'After the corrections, on the published site', 'date': '2026-11-30', 'site': AFTER, 'mode': 'online',
+     'claims': 289, 'PASS': 247, 'FAIL': 0, 'WARN': 32, 'INFO': 9, 'SKIP': 1, 'ERROR': 0},
+]
+
+FIXES = [
+    {'claim': 'apid.0013', 'area': 'Telemetry', 'page': 'asis-apid.html', 'file': 'apid_viz_data.json',
+     'before': 'byte@40 71->72, byte@42 down-ramp 148->114',
+     'after': 'Bytes @40 and @42 never change: the 71->72 and 148->114 once read there are the first and third bytes of this float (0x47099401 -> 0x48097201).',
+     'found': 'In the raw packets, the bytes at offsets 40 and 42 of SID 0x06 never change; the two steps belong to the float at offset 44.'},
+    {'claim': 'apid.0053-69', 'area': 'Telemetry', 'page': 'asis-apid.html', 'file': 'apid_viz_data.json',
+     'before': '14 valid thermistors 2.85-15.0 C, all warming',
+     'after': '14 valid thermistors 4.5-15.1 C through the 00f3 curve, all warming',
+     'found': 'Converted through the thermistor curve of APID 0x0f3, the curve the page itself uses, the 14 channels read 4.5 to 15.1 °C.'},
+    {'claim': 'apid.0173', 'area': 'Telemetry', 'page': 'asis-apid.html', 'file': 'apid_viz_data.json',
+     'before': 'The 559240/s triple = three identical fast task/interrupt counters',
+     'after': 'The apparent 559240/s triple is one slow counter',
+     'found': 'The three "fast counters" are one 16-bit report counter (+1 per 30 s) read one byte off: 2^24 / 30 = 559 240.'},
+    {'claim': 'apid.0193', 'area': 'Telemetry', 'page': 'asis-apid.html', 'file': 'apid_viz_data.json',
+     'before': 'Clean counter block; 256000/s = 256 kHz tick.',
+     'after': 'Clean counter block: u32@12 counts 1000.00/s (+30000 per 30-s report, a 1-kHz tick, repeated at @60 and @76)',
+     'found': 'The counter at offset 12 adds 30 000 per 30-s report, a 1-kHz tick; the 256 000/s came from reading one byte off, into a time tag.'},
+    {'claim': 'designer.rule-tmgas', 'area': 'Designer', 'page': 'asis-designer.html', 'file': 'asis-designer.html',
+     'before': "{key:'tmgas',name:'TM-gas',desc:'Toffoli–Margolus reversible gas: lone particles turn to stream",
+     'after': "{key:'tmgas',name:'Quarter-turn gas',desc:'Quarter-turn gas (not the Toffoli–Margolus gas, which alternates its turning direction)",
+     'found': 'Run from its own table, the rule turns a lone particle a quarter-turn every step: it circles a 2×2 square and never streams.'},
+    {'claim': 'designer.footer-capacity', 'area': 'Designer', 'page': 'asis-designer.html', 'file': 'asis-designer.html',
+     'before': 'a depth whose balanced factors sum to more',
+     'after': 'the prime factors fit (the smallest possible sum), the prime factors: 6784 = 2·2·2·2·2·2·2·53',
+     'found': 'Eight depths up to 10 000 (6678, 6784, 7155, 7632, 7950, 8480, 8586, 9540) fit the footer as prime factors but were refused; '
+              '2 387 depths from 2 to 10 000 now read back exactly.'},
+    {'claim': 'designer.not-bitmap', 'area': 'Designer', 'page': 'asis-designer.html', 'file': 'asis-designer.html',
+     'before': 'the body is the scrambled field, <b>not a direct bitmap</b>: the picture appears only after the chosen depth.',
+     'after': 'so large filled areas can show through before the chosen depth.',
+     'found': 'Under single rotation, blocks holding two or more particles never move, so a filled drawing shows through in the transmitted body.'},
+    {'claim': 'designer.clock-deep', 'area': 'Designer', 'page': 'README.md', 'file': 'README.md',
+     'before': 'the filled-disc preset is found exactly only at shallow depths such as 120',
+     'after': "the filled-disc preset is found exactly at 120 and missed at 6625: what decides it is whether the depth falls on the clock's coarse scan, not how deep it is",
+     'found': 'The blind clock lands exactly on the depth when the depth lies on its coarse scan, shallow or deep; 6625 does not.'},
+    {'claim': 'designer.clock-bitorder', 'area': 'Designer', 'page': 'asis-designer.html', 'file': 'asis-designer.html',
+     'before': 'used internally by the blind clock (bit order is irrelevant to its minimum)',
+     'after': 'used internally by the blind clock; the bit order changes the compressed sizes and, when the dip is shallow, can move the minimum',
+     'found': 'Packing the field LSB-first or MSB-first changes the compressed sizes, and when the dip is shallow the minimum moves.'},
+    {'claim': 'designer.header-seed', 'area': 'Designer', 'page': 'asis-designer.html', 'file': 'asis-designer.html',
+     'before': "distinguishes them from a plain 180° rotation (their headers would otherwise be identical to rot180's).",
+     'after': "that shows its collision rule (HPP's header would then equal rot180's; BBM's, 0690 9006 9006 0690, would not).",
+     'found': "From the seed 0x0690, HPP's header would equal the 180° rotation's, but BBM's would not: 0690 9006 9006 0690."},
+    {'claim': 'analysis.readme-noise', 'area': 'Analysis', 'page': 'README.md', 'file': 'README.md',
+     'before': '**Noise:** robustness curves (components / size-alphabet / heavy-atom mass vs bit-flip rate).',
+     'after': '**Noise:** recovery of the 42 heavy atoms against the number of bit flips at generation 0 (0 to 8), at depth 6625 and at depth 100, 40 trials per point.',
+     'found': 'The Noise tab plots the recovery of the 42 heavy atoms against a number of flipped bits, not components, alphabet or mass against a rate.'},
+    {'claim': 'mirror.signature', 'area': 'Mirror page', 'page': 'asis-mirror.html', 'file': 'asis-mirror.html',
+     'before': "dlText(DATA.sdf.L, 'asis_mirror_L_kit.sdf', 'chemical/x-mdl-sdfile')",
+     'after': "dlText(signedSDF(DATA.sdf.L, 'L'), 'asis_mirror_L_kit.sdf', 'chemical/x-mdl-sdfile')",
+     'found': 'The SDF files of the mirror page carried no signature, source or time, though the README said every export did.'},
+    {'claim': 'readme.pages', 'area': 'README', 'page': 'README.md', 'file': 'README.md',
+     'before': 'Eleven standalone instruments. `index.html` is the hub; the rest are launched from it.',
+     'after': '`index.html` is the hub; every other page opens from its cards except the 2D sandbox (`margolus-2d-t-extrusion-3d.html`), which no page links.',
+     'found': 'The site had twelve pages, and the 2D sandbox opens from no card.'},
+    {'claim': 'readme.reduced-motion', 'area': 'README', 'page': 'README.md', 'file': 'README.md',
+     'before': 'the stereo page and the two space-time pages (`margolus-*.html`) honour',
+     'after': 'the stereo page, the mirror page and the two space-time pages (`margolus-*.html`) honour',
+     'found': 'The mirror page reads the reduced-motion setting too.'},
+    {'claim': 'readme.exports', 'area': 'README', 'page': 'README.md', 'file': 'README.md',
+     'before': 'Exports across the site embed provenance (author, ISO timestamp, source) into SDF/JSON/SVG so a downloaded artifact carries its own attribution.',
+     'after': 'Exports carry their attribution where the format allows it (a transmittable `.bin` holds only the message):',
+     'found': 'Not every export carries an ISO time and a source: the .bin holds only the message, several exports only the author or the address.'},
+    {'claim': 'site.references-json', 'area': 'README', 'page': 'README.md', 'file': 'README.md',
+     'before': '6 groups, 3 provenance entries',
+     'after': '6 groups, 4 provenance fields',
+     'found': 'asis-references.json has four provenance fields.'},
+]

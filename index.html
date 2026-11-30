@@ -301,6 +301,9 @@ footer .sig{font-family:'IBM Plex Mono',monospace;color:var(--txt);margin-top:8p
     <div id="verifyProg" class="mono" style="font-size:12px;color:var(--txt-dim);margin:6px 0 12px">
       running the automaton to generation 6625 and back… <span id="vPct">0%</span></div>
     <div id="verifyGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:11px"></div>
+    <p class="lead sm" style="margin-top:16px">Beyond these six, a checker that ships with the site recomputes in Python, from the same
+      bytes, the raw telemetry and chemistry, the statements of every page one claim at a time, and lists the numbers it leaves unchecked.</p>
+    <div class="launch" id="launch-verified"></div>
   </div>
 </section>
 
@@ -496,6 +499,7 @@ const TOOLS={
   frontiers:['asis-frontiers.html','🧭','Frontiers — the information ladder','Information ladder, blind decodability vs complexity, persistent homology, energetics.'],
   designer:['asis-designer.html','✎','Message designer','Inverse anti-cryptography: draw a target, encode it, check that it is blindly decodable.'],
   apid:['asis-apid.html','📡','Decoding every APID','The full ESA/TGO telemetry session — 13 494 packets across 25 APIDs plus the idle stream, each claim re-verified.'],
+  verify:['asis-verify.html','✓','The claim checker','The statements of every page recomputed in Python from the bytes, the telemetry and chemistry: what it checks, what it found, how to run it.'],
 };
 function launchCard(key){ const t=TOOLS[key];
   return `<div class="lcard" data-file="${t[0]}"><span class="em">${t[1]}</span><div class="t">${t[2]}</div><div class="d">${t[3]}</div><span class="go">▸ open in new tab ↗</span></div>`;
@@ -507,6 +511,7 @@ $('launch-assembly').innerHTML=launchCard('assembly')+launchCard('water');
 $('launch-ozma').innerHTML=launchCard('stereo')+launchCard('mirror')+launchCard('assembly');
 $('launch-cone').innerHTML=launchCard('cone')+launchCard('analysis');
 $('launch-noise').innerHTML=launchCard('analysis');
+$('launch-verified').innerHTML=launchCard('verify');
 $('launch-all').innerHTML=Object.keys(TOOLS).map(launchCard).join('');
 document.querySelectorAll('.lcard').forEach(card=>{
   card.setAttribute('role','link'); card.setAttribute('tabindex','0');

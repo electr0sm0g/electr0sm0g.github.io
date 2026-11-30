@@ -80,6 +80,12 @@ A local server is the reliable way to run it, since browsers restrict pages open
 fetch a single file: the stereo page reads the served `binaire.bin` to check it against its
 embedded copy, a check it skips under `file://`.
 
+**Checking the claims** — the claim checker in `verify/` (Python 3 with numpy and Pillow; RDKit for the
+chemistry) recomputes what the pages say; see `asis-verify.html` for what it covers and its options.
+```bash
+cd verify && python3 verify_site.py --quick
+```
+
 **On the web** — the site is a static bundle; see [§8 Publishing](#8-publishing) for GitHub
 Pages. Start at `index.html`; every tool but the 2D sandbox opens from its "Explore every step in 3D" cards
 (each opens in a **new tab**).
@@ -92,7 +98,7 @@ the stereo page, the mirror page and the two space-time pages (`margolus-*.html`
 
 ## 3. The pages
 
-Twelve standalone pages. `index.html` is the hub; every other page opens from its cards except the
+Thirteen standalone pages. `index.html` is the hub; every other page opens from its cards except the
 2D sandbox (`margolus-2d-t-extrusion-3d.html`), which no page links.
 
 ### `index.html` — the narrative hub
@@ -194,6 +200,17 @@ raw packet log.
   `binaire.bin`), telecommand acks, an interactive attitude/quaternion reconstruction (drag to
   orbit, sun-lit panels, boresight trail), and the memory map.
 - **Exports:** none; the decoded session is in `apid_viz_data.json`.
+
+### `asis-verify.html` — the claim checker
+What `verify/verify_site.py` checks and what it found. The checker recomputes in Python, from primary data
+(`binaire.bin`, the raw TGO telemetry, chemistry with RDKit), the claims of the pages, the README and the data
+files one by one, and checks that the words making each claim are still on the page; it never runs the site's
+JavaScript.
+- **Views:** the results of its last full run, by section and claim by claim, with what was recomputed
+  against what the page says (filter by status, section or text); the statements its first run contradicted
+  and how each now reads; what it cannot check; how to run it.
+- **Exports:** none; the results are embedded in the page (`verify_site.py --update-page` rewrites them).
+  Deep link: `?claim=<id>` opens one claim.
 
 ### `margolus-3d-binaire-6625.html` — the real space-time volume
 A three.js point-cloud of the **real** `binaire.bin` evolving as a 2D + t volume, the 625
@@ -336,6 +353,9 @@ The other figures (clock curve, cone, noise curves, tables) are drawn from data 
 pages, computed offline from the same bytes. The stereo page recomputes its whole analysis from
 the bytes in the browser (`asis-stereo.js`).
 
+Outside the browser, `verify/verify_site.py` recomputes the claims of every page in Python, from the same
+bytes, the raw telemetry and RDKit, and reports what it cannot recompute; `asis-verify.html` shows its results.
+
 Exports carry their attribution where the format allows it (a transmittable `.bin` holds only the message):
 the author or the site address is written into every other exported file, and the JSON exports of the kit,
 stereo and mirror pages, like the mirror page's SDF, also record the source and an ISO 8601 export time.
@@ -358,8 +378,9 @@ stereo and mirror pages, like the mirror page's SDF, also record the source and 
 
 The site is a static bundle served by GitHub Pages from the root of the `main` branch of
 `electr0sm0g/electr0sm0g.github.io`, at https://electr0sm0g.github.io. There is no build step: a
-push to `main` redeploys it. Keep every file at the repository root, since the pages load the
-shared scripts by relative path.
+push to `main` redeploys it. Keep the pages, scripts and data at the repository root, since the
+pages load the shared scripts by relative path; only the claim checker, which no page loads, has a
+folder of its own (`verify/`).
 
 Every page's `<head>` carries a description, Open Graph tags and the site icon. Link previews
 (Discord, Slack, X, messaging apps) use the same card for every page, `og-image.png`: the body of
@@ -383,6 +404,7 @@ asis-analysis.html                Clock · cone · noise · proofs (tabbed)
 asis-frontiers.html               Information ladder plots (PNG)
 asis-zero-water.html              Zero-water fixed-point figure (PNG/SVG)
 asis-apid.html                    TGO telemetry: every APID decoded
+asis-verify.html                  The claim checker: what verify/verify_site.py checks and found
 margolus-3d-binaire-6625.html     Real bit-plane space-time point cloud
 margolus-2d-t-extrusion-3d.html   Block-automaton sandbox (2D+t extrusion)
 
@@ -400,6 +422,10 @@ og-image.png                      Link-preview card (body read directly → gene
 favicon.svg, favicon.ico          Site icon: the five molecules of generation 6625
 apple-touch-icon.png              The same icon for phone home screens (180 × 180)
 LICENSE                           Apache License 2.0
+
+verify/verify_site.py             Claim checker (Python): recomputes every claim of the site
+verify/asis_verify/               Its modules: core.py (framework, automaton) + one checks_*.py per area
+verify/README.md                  How to run the checker and read its results
 ```
 
 The code is released under the Apache License 2.0 (see `LICENSE`).
