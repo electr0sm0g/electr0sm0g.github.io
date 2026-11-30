@@ -74,7 +74,7 @@ footer .sig{border:0}
 <div id="toast"></div>
 <header>
   <h1>A SIGN IN SPACE — <span class="t">message design studio</span></h1>
-  <div class="sub">A full anti-cryptographic encoder: choose the frame, the rule and the scramble depth, then get a real transmittable file that is <b>self-signalling, self-describing and provably blindly decodable</b> — verified by a blind clock, an exact reconstruction that decodes the framed <span class="mono">.bin</span> (same layout as <span class="mono">binaire.bin</span>) back to your target, and a size census.</div>
+  <div class="sub">A full anti-cryptographic encoder: choose the frame, the rule and the scramble depth, then get a real transmittable file that is <b>self-signalling, self-describing and blindly decodable</b> — checked by a blind compression clock (a scan every few generations, then every generation around its lowest point, must land exactly on the chosen depth), an exact reconstruction that decodes the framed <span class="mono">.bin</span> (same layout as <span class="mono">binaire.bin</span>) back to your target, and a size census.</div>
 </header>
 
 <div class="wrap">
@@ -135,7 +135,7 @@ footer .sig{border:0}
       <div class="note" id="ruleDesc"></div>
       <div class="rowlbl"><span>scramble depth (iterations)</span><input type="number" id="depthNum" class="numin" min="20" max="10000" step="1" value="120"></div>
       <input type="range" id="depth" min="20" max="10000" step="1" value="120">
-      <div class="note" style="margin-top:4px">Up to <b>10 000</b> iterations — deeper scrambles are stealthier and more error-hardening (and heavier to verify). <span class="mono" style="cursor:pointer;color:var(--cyan)" id="depth6625">set 6625 (real ASIS)</span> <span class="mono" id="depthSafe"></span></div>
+      <div class="note" style="margin-top:4px">Up to <b>10 000</b> iterations — deeper scrambles are stealthier but more fragile, since a flipped bit has more steps to spread (and they are heavier to verify). <span class="mono" style="cursor:pointer;color:var(--cyan)" id="depth6625">set 6625 (real ASIS)</span> <span class="mono" id="depthSafe"></span></div>
       <button class="btn" id="encode">Encode &amp; verify ▸</button>
     </div>
   </div>
@@ -201,7 +201,7 @@ footer .sig{border:0}
   <div>
     <div class="card">
       <div class="kick">5 · verification suite</div>
-      <div class="chk"><span class="k">unique clock minimum</span><span id="vClock">—</span></div>
+      <div class="chk"><span class="k">blind clock lands on the depth</span><span id="vClock">—</span></div>
       <div class="chk"><span class="k">.bin decodes → target</span><span id="vSha">—</span></div>
       <div class="chk"><span class="k">exact reconstruction</span><span id="vExact">—</span></div>
       <div class="lbl" style="margin-top:12px">size census of the decoded target</div>
@@ -288,13 +288,17 @@ const EXTRA_RULES=[
   {key:'reflectV',name:'Reflect vertical',desc:'Mirror top/bottom: swap rows (TL↔BL, TR↔BR).',cat:'geometric',conserve:true,fwd:[0,4,8,12,1,5,9,13,2,6,10,14,3,7,11,15]},
   {key:'transpose',name:'Transpose (main diag)',desc:'Reflect across the main diagonal: swap TR↔BL, fix TL,BR.',cat:'geometric',conserve:true,fwd:[0,1,4,5,2,3,6,7,8,9,12,13,10,11,14,15]},
   {key:'antitranspose',name:'Anti-transpose',desc:'Reflect across the anti-diagonal: swap TL↔BR, fix TR,BL.',cat:'geometric',conserve:true,fwd:[0,8,2,10,4,12,6,14,1,9,3,11,5,13,7,15]},
-  {key:'hpp',name:'HPP gas collision',desc:'HPP lattice gas: a head-on diagonal pair rotates 90° (swap 6↔9), free-streaming otherwise. Momentum-conserving.',cat:'lattice-gas',conserve:true,fwd:[0,1,2,3,4,5,9,7,8,6,10,11,12,13,14,15]},
-  {key:'bbm',name:'BBM billiard-ball',desc:'Margolus billiard-ball model: 2-particle collisions rotate 90° CW, others free-stream. A universal reversible computer.',cat:'lattice-gas',conserve:true,fwd:[0,1,2,10,4,3,9,7,8,6,12,11,5,13,14,15]},
+  {key:'hpp',name:'HPP gas collision',desc:'HPP lattice gas: every particle crosses its block to the opposite corner (free streaming); a head-on diagonal pair turns 90° to the other diagonal (6↔9). Conserves particles and momentum.',cat:'lattice-gas',conserve:true,seed:0x03c0,fwd:[0,8,4,12,2,10,9,14,1,6,5,13,3,11,7,15]},
+  {key:'bbm',name:'BBM billiard-ball',desc:'Margolus billiard-ball model: a lone particle moves to the opposite corner, a head-on diagonal pair turns to the other diagonal, every other block stays as it is (walls and mirrors). A universal reversible computer.',cat:'lattice-gas',conserve:true,seed:0x03c0,fwd:[0,8,4,3,2,5,9,7,1,6,10,11,12,13,14,15]},
   {key:'tmgas',name:'TM-gas',desc:'Toffoli–Margolus reversible gas: lone particles turn to stream, axis-pair collisions bounce (vertical↔horizontal pair).',cat:'lattice-gas',conserve:true,fwd:[0,4,1,3,8,10,6,7,2,9,5,11,12,13,14,15]},
   {key:'wall-bounce',name:'Wall bounce',desc:'Reflecting-wall collision: horizontal pair bounces (3↔12) and vertical pair bounces (5↔10); an involution.',cat:'lattice-gas',conserve:true,fwd:[0,1,2,12,4,10,6,7,8,9,5,11,3,13,14,15]},
+  // Tables this page used for "HPP" and "BBM" before 30 November 2026 (single particles stood still): not offered,
+  // kept only so that files written with them are still recognised from their header and decoded.
+  {key:'hpp-old',name:'HPP (table before 30 Nov 2026)',desc:'Former HPP table: only the 6↔9 swap; lone particles do not move.',cat:'legacy',conserve:true,fwd:[0,1,2,3,4,5,9,7,8,6,10,11,12,13,14,15]},
+  {key:'bbm-old',name:'BBM (table before 30 Nov 2026)',desc:'Former BBM table; lone particles do not move.',cat:'legacy',conserve:true,fwd:[0,1,2,10,4,3,9,7,8,6,12,11,5,13,14,15]},
   {key:'tron',name:'Tron',desc:'Toffoli/Margolus Tron: invert the whole block iff it is uniform (all-0↔all-1); identity otherwise. Edge-tracing, reversible.',cat:'reversible-life',conserve:false,fwd:[15,1,2,3,4,5,6,7,8,9,10,11,12,13,14,0]},
 ];
-for(const r of EXTRA_RULES){ const fwd=Uint8Array.from(r.fwd); RULES[r.key]={name:r.name,desc:r.desc,cat:r.cat,fwd,inv:invert(fwd),conserve:r.conserve}; }
+for(const r of EXTRA_RULES){ const fwd=Uint8Array.from(r.fwd); RULES[r.key]={name:r.name,desc:r.desc,cat:r.cat,fwd,inv:invert(fwd),conserve:r.conserve,seed:r.seed}; }
 let ruleKey='single-cw';
 function step(g,off,table,n,out){ if(!out)out=new Uint8Array(n*n);   // block partition tiles every cell once → no copy needed
   for(let by=0;by<n;by+=2){ let y0=by+off; if(y0>=n)y0-=n; let y1=y0+1; if(y1>=n)y1-=n; const r0=y0*n,r1=y1*n;
@@ -436,7 +440,7 @@ async function clockGPU(body,D,rk,n,sampleFn,progressFn){
     s=makeStepper(n); s.upload(body);
     const clockX=[], clockY=[]; let cur=0;
     for(let k=0;k<T;k++){
-      if(k%stride===0 || Math.abs(k-D)<=12){
+      if(k%stride===0 || Math.abs(k-D)<=Math.max(12,2*stride)){
         if(k>cur){ await s.runBatch(cur,k-cur,tableU32); cur=k; }
         const gk=await s.readback();
         if(!crossChecked && k>0 && k!==D){                    // one real off-D correctness gate vs the CPU step
@@ -654,7 +658,9 @@ signalNote();
 
 /* ===================== header / footer generation ===================== */
 function ruleDemoWords(rk,n=4){ // evolve a 4x4 seed 3 steps -> 4 words (self-describing rule demo)
-  let g=new Uint8Array(16); const seed=0x0690; for(let i=0;i<16;i++)g[i]=(seed>>(15-i))&1;
+  // seed: 0x0690 as in A Sign in Space; HPP and BBM use 0x03c0, because 0x0690 never forms the head-on pair that
+  // distinguishes them from a plain 180° rotation (their headers would otherwise be identical to rot180's).
+  let g=new Uint8Array(16); const seed=RULES[rk].seed||0x0690; for(let i=0;i<16;i++)g[i]=(seed>>(15-i))&1;
   const words=[]; const t=RULES[rk].fwd;
   const w=gg=>{let v=0;for(let i=0;i<16;i++)v=(v<<1)|gg[i];return v;};
   words.push(w(g)); for(let k=0;k<3;k++){g=step(g,k&1,t,4);words.push(w(g));}
@@ -667,17 +673,28 @@ function factorize(D){ // up to 4 balanced factors whose product = D (for the fo
     const p=[...parts,m]; if(best.length===1||p.reduce((a,b)=>a+b,0)<best.reduce((a,b)=>a+b,0))best=p; };
   rec(D,[]); return best;
 }
-function makeFooter(D){ // 80-bit footer: alternating 1/0 runs of the factor lengths, then a ones end-marker
-  const f=factorize(D); const b=[]; let bit=1;
-  for(const len of f){ for(let i=0;i<len;i++)b.push(bit); bit^=1; }
-  while(b.length<80-12) b.push(0);
+// 80-bit footer, read as in A Sign in Space: alternating 1/0 runs fill the first 68 bits exactly, the depth is the
+// product of their lengths, and 12 ones close the footer (5·5·5·53 = 6625 gives f8 3e 00 00 00 00 00 00 0f ff).
+// After the factor runs, runs of length 1 (factor 1) fill the region, so no padding can merge with a factor run:
+// every footer reads back as exactly one depth.
+function makeFooter(D){
+  const f=factorize(D), sum=f.reduce((a,b)=>a+b,0);
+  if(sum>68) throw new Error('depth '+D+' is not footer-encodable (factor-sum '+sum+' = '+f.join('·')+' > 68)');
+  const runs=f.concat(new Array(68-sum).fill(1)); const b=[]; let bit=1;
+  for(const len of runs){ for(let i=0;i<len;i++)b.push(bit); bit^=1; }
   while(b.length<80) b.push(1);          // 12-bit end marker (0FFF-like)
   const bytes=new Uint8Array(10); for(let i=0;i<80;i++) if(b[i]) bytes[i>>3]|=(1<<(7-(i&7)));
   return {bytes,factors:f};
 }
-// The footer's run-length region holds only 68 bits before the 12-bit end marker. A depth whose balanced
-// factors sum to >68 would overflow that region (no end marker → unparseable) OR alias byte-for-byte onto a
-// smaller depth's footer (silently mis-decoding). Reject those at the source so no un-invertible .bin is emitted.
+// Footer written by this page before 30 November 2026: the factor runs were followed by zero padding, which merged
+// with a last zero run, so several depths shared one footer (1000 and 6625, for instance). Kept to read old files.
+function legacyFooterHex(D){ const f=factorize(D); const b=[]; let bit=1;
+  for(const len of f){ for(let i=0;i<len;i++)b.push(bit); bit^=1; }
+  while(b.length<68) b.push(0); while(b.length<80) b.push(1);
+  const bytes=new Uint8Array(10); for(let i=0;i<80;i++) if(b[i]) bytes[i>>3]|=(1<<(7-(i&7)));
+  return hx(bytes); }
+// The run-length region holds 68 bits before the 12-bit end marker: a depth whose balanced factors sum to more
+// than 68 cannot be written. Reject those at the source so no unreadable .bin is emitted.
 function assertDepthEncodable(D){ const f=factorize(D), sum=f.reduce((a,b)=>a+b,0);
   if(sum>68) throw new Error('depth '+D+' is not footer-encodable (factor-sum '+sum+' = '+f.join('·')+' > 68). Pick a footer-safe depth.');
   return f; }
@@ -702,24 +719,24 @@ function identifyRule(uint8){ if(uint8.length<10||uint8[0]!==0xFF||uint8[1]!==0x
   for(const rk of Object.keys(RULES)){ const words=ruleDemoWords(rk); let hit=true;
     for(let i=0;i<4;i++){ if(uint8[2+i*2]!==((words[i]>>8)&0xFF)||uint8[3+i*2]!==(words[i]&0xFF)){ hit=false; break; } }
     if(hit) return rk; } return null; }
-// Exact partial inverse of makeFooter — only returns ok when a candidate re-encodes to the footer byte-for-byte.
+// Inverse of makeFooter: the depth is the product of the run lengths in the 68 bits before the end marker.
+// canonical: this page writes exactly this footer for that depth. For footers of older files, the depths the
+// previous encoder could have written are listed too (tryOrder), so that a file with metadata can still be read.
 function decodeFooter(footer){ const bits=new Array(80);
   for(let i=0;i<80;i++) bits[i]=(footer[i>>3]>>(7-(i&7)))&1;
   for(let i=68;i<80;i++) if(bits[i]!==1) return {ok:false, reason:'footer end marker missing (depth factor-sum > 68 — un-encodable)'};
   if(bits[0]!==1) return {ok:false, reason:'footer must open with a ones run'};
   const runs=[]; let cur=bits[0], len=0;
-  for(let i=0;i<68;i++){ if(bits[i]===cur) len++; else { runs.push([cur,len]); cur=bits[i]; len=1; } }
-  runs.push([cur,len]);
-  for(let i=0;i<runs.length;i++) if(runs[i][0]!==(i%2===0?1:0)) return {ok:false, reason:'footer run alternation broken'};
-  const prefix=runs.slice(0,runs.length-1).map(r=>r[1]), prefixProd=prefix.reduce((a,b)=>a*b,1)||1, lastRun=runs[runs.length-1];
-  const targetHex=hx(footer), footHex=D=>hx(makeFooter(D).bytes);
-  const candidates=[];
-  if(lastRun[0]===1){ const D=prefixProd*lastRun[1]; if(footHex(D)===targetHex) candidates.push(D); }
-  else { if(prefix.length&&footHex(prefixProd)===targetHex) candidates.push(prefixProd);
-    for(let f=2;f<=lastRun[1];f++){ const D=prefixProd*f; if(footHex(D)===targetHex) candidates.push(D); } }
-  const uniq=[...new Set(candidates)].sort((a,b)=>a-b);
-  if(!uniq.length) return {ok:false, reason:'no depth reproduces this footer'};
-  return { ok:true, candidates:uniq, pick:uniq[uniq.length-1], prefixFactors:prefix }; }
+  for(let i=0;i<68;i++){ if(bits[i]===cur) len++; else { runs.push(len); cur=bits[i]; len=1; } }
+  runs.push(len);
+  const depth=runs.reduce((a,b)=>a*b,1), targetHex=hx(footer);
+  let canonical=false; try{ canonical=hx(makeFooter(depth).bytes)===targetHex; }catch(e){}
+  const legacy=[], prefixProd=runs.slice(0,-1).reduce((a,b)=>a*b,1), last=runs[runs.length-1];
+  if(runs.length%2===0){ for(let f=1;f<=last;f++){ const d=prefixProd*f; if(d>=2&&legacyFooterHex(d)===targetHex) legacy.push(d); } }
+  else if(legacyFooterHex(depth)===targetHex) legacy.push(depth);
+  const all=[...new Set([depth,...legacy])].sort((a,b)=>a-b);
+  return { ok:true, depth, canonical, pick:depth, candidates:canonical?[depth]:all,
+           tryOrder:[depth,...all.filter(d=>d!==depth).reverse()], prefixFactors:runs }; }
 function inferN(bodyBytes){ const bitsN=bodyBytes*8, N=Math.round(Math.sqrt(bitsN));
   if(N*N!==bitsN||(N&(N-1))!==0||N<2) return null; return N; }
 function parseAsisBin(uint8, opts){ opts=opts||{};
@@ -729,9 +746,8 @@ function parseAsisBin(uint8, opts){ opts=opts||{};
   const ruleKey=identifyRule(uint8); if(!ruleKey) return {ok:false, reason:'unknown rule / bad header'};
   const N=inferN(uint8.length-20); if(!N) return {ok:false, reason:'body length '+(uint8.length-20)+' is not a power-of-two square bit-plane'};
   const fd=decodeFooter(footer); if(!fd.ok) return {ok:false, reason:'footer: '+fd.reason};
-  let depth=fd.pick, note='depth ambiguous (footer lossy); took max candidate';
-  if(fd.candidates.length===1){ depth=fd.candidates[0]; note='depth exact'; }
-  else if(opts.depthHint!=null && fd.candidates.includes(opts.depthHint)){ depth=opts.depthHint; note='depth from hint'; }
+  let depth=fd.pick, note=fd.canonical?'depth exact':(fd.candidates.length>1?'footer from an older encoder: depth ambiguous; took the product of the run lengths':'depth = product of the footer run lengths');
+  if(!fd.canonical && opts.depthHint!=null && fd.tryOrder.includes(opts.depthHint)){ depth=opts.depthHint; note='depth from hint'; }
   const body=unpackMSB(uint8,N,10);
   return { ok:true, N, ruleKey, depth, depthCandidates:fd.candidates, prefixFactors:fd.prefixFactors, body, header:header.slice(), footer:footer.slice(), note }; }
 // Reassemble a raw CCSDS-style APID artifact stream (e.g. BatchDrake's apid_0017.bin): records are
@@ -789,7 +805,8 @@ $('encode').onclick=async()=>{
   $('verdict').className='verdict';$('verdict').textContent='running blind clock…';
   // blind compression clock — step the automaton and sample the gzip length.
   // Range: far enough past D to expose the isolated minimum, without paying a full 2D
-  // for very large grids; gzip probes are strided (≤~300) and dense near D.
+  // for very large grids; gzip probes are strided (≤~300) and dense within two strides of D, so that every
+  // generation the blind reading below looks at has been measured.
   let range=Math.min(2*D, Math.max(D+80, Math.ceil(D*1.5))), T=range+1;
   let clockX, clockY;
   // GPU first (bit-identical to the CPU step, TDR-chunked); returns null on any GPU failure → CPU loop below.
@@ -801,15 +818,22 @@ $('encode').onclick=async()=>{
     const stride=big ? Math.max(2, Math.ceil(T/150)) : Math.max(1, Math.ceil(T/300));
     clockX=[]; clockY=[]; let A=body.slice(), B=new Uint8Array(N*N); const t=RULES[rk].fwd;
     for(let k=0;k<T;k++){
-      if(k%stride===0 || Math.abs(k-D)<=12){ clockX.push(k); clockY.push(await gzipLen(pack(A))); }
+      if(k%stride===0 || Math.abs(k-D)<=Math.max(12,2*stride)){ clockX.push(k); clockY.push(await gzipLen(pack(A))); }
       if((k&255)===0){ prog('blind clock (CPU)', k, T);   // yield every 256 gens for ANY N → stays responsive at depth 10000
         if(document.visibilityState==='visible') await new Promise(r=>setTimeout(r)); }
       step(A,k&1,t,N,B); const s=A;A=B;B=s;
     }
   }
-  let mi=0;for(let i=1;i<clockY.length;i++)if(clockY[i]<clockY[mi])mi=i; const amin=clockX[mi];
-  const med=[...clockY].sort((a,b)=>a-b)[clockY.length>>1];
-  const unique=clockY[mi]<0.97*med && Math.abs(amin-D)<=Math.max(2,D/20);
+  // Blind reading, as a receiver without the footer would do it: scan every `stride` generations, then look at every
+  // generation within one stride of the lowest sample. The dense window (±2 strides around D) holds all of them
+  // whenever the coarse scan lands within one stride of D; if it lands farther away, the blind reading misses D anyway.
+  const stride=(N*N>=(1<<18)) ? Math.max(2, Math.ceil(T/150)) : Math.max(1, Math.ceil(T/300));
+  let kc=-1, yc=Infinity; clockX.forEach((k,i)=>{ if(k%stride===0 && clockY[i]<yc){ yc=clockY[i]; kc=k; } });
+  let yb=Infinity; clockX.forEach((k,i)=>{ if(Math.abs(k-kc)<=stride && clockY[i]<yb) yb=clockY[i]; });
+  const lows=clockX.filter((k,i)=>Math.abs(k-kc)<=stride && clockY[i]===yb), amin=lows[0];
+  const coarse=clockY.filter((_,i)=>clockX[i]%stride===0).sort((a,b)=>a-b), med=coarse[coarse.length>>1];
+  const dip=yb<0.97*med, unique=lows.length===1 && amin===D && dip;
+  const near=!unique && dip && lows.every(k=>Math.abs(k-D)<=Math.max(2,D/20)), off=Math.abs(amin-D);   // within 5 %: close, not exact
   drawClock(clockX,clockY,D,amin,range);
   // exact reconstruction + SHA round-trip
   $('verdict').className='verdict'; $('verdict').textContent='reconstructing…';
@@ -824,15 +848,16 @@ $('encode').onclick=async()=>{
   const bodyFromFile=unpackMSB(file,N,H.bytes.length);
   const reconFile=await forwardGPU(bodyFromFile,D,rk,N);
   let fileOK=true; for(let i=0;i<N*N;i++) if(reconFile[i]!==grid[i]){ fileOK=false; break; }
-  $('vClock').innerHTML=unique?'<span class="ok">✓ at gen '+amin+'</span>':'<span class="no">✗ at '+amin+'</span>';
+  $('vClock').innerHTML=unique?'<span class="ok">✓ at gen '+amin+'</span>':near?'≈ at gen '+lows.join(', ')+' ('+off+' off)':'<span class="no">✗ at '+lows.join(', ')+'</span>';
   $('vSha').innerHTML=fileOK?'<span class="ok">✓ → target</span>':'<span class="no">✗</span>';
   $('vExact').innerHTML=exact?'<span class="ok">✓ bit-for-bit</span>':'<span class="no">✗</span>';
   $('shaHex').textContent='SHA-256 '+digest.slice(0,32)+'…';
   drawCensus(census(grid));
   progDone();
   const ok=unique&&exact&&fileOK;
-  $('verdict').className='verdict '+(ok?'ok':'no');
-  $('verdict').innerHTML=ok?`✓ blindly decodable · self-describing · exact — a valid ASIS-class message at depth <b>${D}</b>`:`partial — clock min at ${amin} (intended ${D}); try more structure or another depth`;
+  const close=near&&exact&&fileOK;
+  $('verdict').className='verdict '+(ok?'ok':close?'':'no');
+  $('verdict').innerHTML=ok?`✓ blindly decodable · self-describing · exact — a valid ASIS-class message at depth <b>${D}</b>`:close?`self-describing · exact — but the blind clock lands on ${lows.join(', ')}, ${off} generation${off>1?'s':''} from ${D}: without the footer a receiver gets close, not exact`:`partial — the blind clock lands on ${lows.join(', ')} (intended ${D}); try more structure or another depth`;
   LAST={N,D,rk,body:body.slice(),target:grid.slice(),header:H.bytes,footer:F.bytes,file,digest};
   drawRobust(); mountCondense(LAST);
 };
@@ -1157,7 +1182,7 @@ function untile(plane,meta){ const {F,C,cols,G}=meta,frames=[]; for(let i=0;i<F;
   for(let dy=0;dy<C;dy++) for(let dx=0;dx<C;dx++) cell[dy*C+dx]=plane[(y0+dy)*G+(x0+dx)]; frames.push(cell); } return {frames,F:meta.F,C:meta.C,cols:meta.cols,G:meta.G,D:meta.D,plane}; }
 async function decodeComplete(file){ const HLEN=10,FLEN=10,bodyBytes=file.length-HLEN-FLEN,G=Math.round(Math.sqrt(bodyBytes*8));
   if((G&(G-1))!==0) throw new Error('body not a power-of-two square'); const rk=identifyRule(file); if(!rk) throw new Error('unknown rule / bad header');
-  const body=unpackMSB(file,G,HLEN); const fd=decodeFooter(file.subarray(file.length-FLEN)); const tryDepths=fd.ok?fd.candidates.slice().reverse():[];
+  const body=unpackMSB(file,G,HLEN); const fd=decodeFooter(file.subarray(file.length-FLEN)); const tryDepths=fd.ok?fd.tryOrder:[];
   for(const D of tryDepths){ const plane=await forwardGPU(body,D,rk,G);
     for(const C of [64,48,32]){ const m=readMetaCell(plane,G,C); if(m.ok&&m.D===D) return untile(plane,m);
       if(m.ok&&m.D!==D){ const p2=await forwardGPU(body,m.D,rk,G); for(const C2 of [64,48,32]){ const m2=readMetaCell(p2,G,C2); if(m2.ok) return untile(p2,m2); } } } }

@@ -123,8 +123,9 @@ watch condensation move the composition off the kit.
 
 ### `asis-designer.html` — the message design studio
 Inverse anti-cryptography: **draw a target**, choose a rule/depth, and get a real transmittable
-`.bin` that is self-signalling and **provably blindly decodable** (blind-clock minimum lands at
-your chosen depth; cold reconstruction verified).
+`.bin` that is self-signalling and **blindly decodable**: a blind compression clock (a coarse scan,
+then every generation around its lowest point) lands exactly on your chosen depth, and the cold
+reconstruction is verified. The footer gives the depth exactly (product of its run lengths).
 - **Controls:** drawing canvas, grid size (32–768), dithering (Bayer4/Bayer8/Floyd–Steinberg/
   Atkinson/Otsu), rule picker, **Encode & verify ▸**, condensation-timeline replay.
 - **Exports:** `.bin` (transmittable), PNG, JSON (with provenance), animated **GIF**, **WebM**
@@ -138,9 +139,9 @@ Tabbed analysis dashboard.
 - **Proofs:** six live/Monte-Carlo verification cards (same set as the index).
 
 ### `asis-frontiers.html` — the information ladder
-Static rigor-grade plots: the **bit budget** (positional channel capacity vs content recovered
-vs chirality bits needed), the **decodability phase transition**, a **persistent-homology**
-panel, and energetics.
+Static plots: (A) the **information ladder** — what the atom census leaves open, in bits (which
+five monomers; the configuration bits the drawing carries or lacks); (B) **blind decodability vs
+target complexity** on 32/48/64 grids; a **persistent-homology** panel; condensation energetics.
 - **Export:** PNG (all panels).
 
 ### `asis-zero-water.html` — the zero-water figure

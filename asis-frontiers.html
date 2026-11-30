@@ -57,13 +57,13 @@ footer{text-align:center;margin-top:30px;color:var(--txt-dim);font-size:11px}
   </div>
 
   <div class="card" id="c-phase">
-    <div class="kick">C · decodability phase transition</div>
-    <h2>Blind decodability, with <span class="amber">finite-size scaling</span></h2>
-    <p>Is an anti-cryptographic message always blindly decodable? Synthetic targets of increasing structural complexity were encoded (run backward a fixed depth) and tested: a target is decodable if a blind compression clock has an isolated minimum at the true depth. Recovery is <b>sharp in complexity</b> — never certain at complexity one, always by complexity five — reproducing the conjecture the paper states but does not scale.</p>
+    <div class="kick">B · decodability vs complexity</div>
+    <h2>Blind decodability <span class="amber">vs complexity</span></h2>
+    <p>Is an anti-cryptographic message always blindly decodable? Synthetic targets of increasing structural complexity were encoded (run backward a fixed depth) and tested: a target is decodable if a blind compression clock has an isolated minimum at the true depth. Recovery rises with complexity: 15 to 20 targets in 40 at complexity one, and <b>599 of 600</b> trials from complexity five upward (the one failure is at complexity six on the 48-cell grid).</p>
     <div class="viz"><canvas id="phase" height="250"></canvas>
       <div class="legend" id="phaseLeg"></div>
     </div>
-    <p class="dim" style="font-size:12px;margin-top:10px">P(blindly decodable) vs target complexity, for grid sizes 32/48/64 (40 trials each, depth 40). The threshold near complexity 2 sharpens with size — the finite-size signature the paper flagged as future work.</p>
+    <p class="dim" style="font-size:12px;margin-top:10px">P(blindly decodable) vs target complexity, for grid sizes 32/48/64 (40 trials each, depth 40). The three curves cross within their sampling error (about ±7 points at 40 trials): these data show no threshold that sharpens with grid size, so they do not support a finite-size-scaling claim; that would need more sizes and trials.</p>
   </div>
 
   <div class="card" id="c-homology">
@@ -134,7 +134,7 @@ function drawLadder(){
   });
 }
 
-/* ---- C: phase transition ---- */
+/* ---- B: decodability vs complexity ---- */
 function drawPhase(){
   const cv=$('phase'),{c,w,h}=fit(cv,250),P=D.phase,comps=P.comps,sizes=P.sizes;
   const cmax=comps[comps.length-1],P0={l:44,r:16,t:16,b:32};
@@ -150,7 +150,7 @@ function drawPhase(){
     leg+=`<div class="it"><span class="sw" style="background:${col}"></span>${N}×${N}</div>`;});
   // 'complexity 5' marker
   c.strokeStyle='rgba(123,216,143,.45)';c.setLineDash([4,4]);c.beginPath();c.moveTo(X(5),P0.t);c.lineTo(X(5),h-P0.b);c.stroke();c.setLineDash([]);
-  c.fillStyle='#7bd88f';c.textAlign='center';c.fillText('always ≥5',X(5),P0.t+12);
+  c.fillStyle='#7bd88f';c.textAlign='center';c.fillText('599/600 from 5',X(5),P0.t+12);
   $('phaseLeg').innerHTML=leg;
 }
 
@@ -183,7 +183,7 @@ $('png').onclick=()=>{
   ctx.fillStyle='#060913';ctx.fillRect(0,0,W,Hs);
   ctx.fillStyle='#ffc857';ctx.font=`${20*scale}px 'IBM Plex Mono',monospace`;ctx.fillText('A Sign in Space — frontiers: the information ladder',16*scale,30*scale);
   let y=60*scale; ctx.fillStyle='#93a3c7';ctx.font=`${13*scale}px 'IBM Plex Mono',monospace`;
-  const titles=['A · information ladder','C · decodability phase transition','extra · H0 persistence'];
+  const titles=['A · information ladder','B · decodability vs complexity','extra · H0 persistence'];
   cvs.forEach((cv,i)=>{ctx.fillStyle='#52b6e8';ctx.fillText(titles[i],16*scale,y);y+=18*scale;ctx.drawImage(cv,0,y);y+=cv.height+30*scale;});
   ctx.fillStyle='#93a3c7';ctx.font=`${12*scale}px 'IBM Plex Mono',monospace`;ctx.fillText(`${SIG.author} · ${SIG.role} <${SIG.email}>  ${SIG.site}`,16*scale,y);
   const a=document.createElement('a');a.href=out.toDataURL('image/png');a.download='asis_frontiers.png';a.click();
